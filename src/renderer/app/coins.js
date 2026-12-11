@@ -3,6 +3,12 @@
 // ─── Level Badge ─────────────────────────────────────────────────────────────
 
 function updateLevelBadge(totalCoins) {
+  // Server XP level (app/dashboard-cards.js) is the one level used on every platform.
+  if (window._ckServerXp) {
+    var b = document.getElementById('user-level-badge');
+    if (b) b.textContent = 'Level ' + (window._ckServerXp.level || 1) + ' \u00b7 ' + (window._ckServerXp.title || 'Starter');
+    return;
+  }
   var level = Math.floor(totalCoins / 50) + 1;
   var titles = ['Beginner', 'Starter', 'Junior Coder', 'Coder', 'Pro Coder', 'Expert', 'Master', 'Legend'];
   var title = titles[Math.min(level - 1, titles.length - 1)];
@@ -280,7 +286,7 @@ async function _loadLeaderboardForCourse(courseId) {
     });
     const data = await res.json();
     if (data.success && data.leaderboard && data.leaderboard.length > 0) {
-      let html = '';
+      let html = '<div style="font-size:0.7rem;color:#64748b;margin-bottom:10px;">ℹ️ Score = average of quiz accuracy, exercises passed and lessons watched.</div>';
       // "Your Rank" highlight card at the TOP (mirrors the mobile screen) —
       // shown whenever the backend returns the current user's rank.
       if (data.currentUserRank) {
@@ -302,6 +308,10 @@ async function _loadLeaderboardForCourse(courseId) {
           '<div style="flex:1;">' +
           '<div style="font-size:0.88rem;font-weight:' + (isMe ? '700' : '500') + ';color:#fff;">' + sanitize(entry.name) + (isMe ? ' (You)' : '') + '</div>' +
           (badge ? '<div style="font-size:0.7rem;color:#a78bfa;font-weight:600;">' + badge + '</div>' : '') +
+          // What the % is made of (same as mobile)
+          (typeof entry.quizAccuracy === 'number'
+            ? '<div style="font-size:0.68rem;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📘 Quiz ' + entry.quizAccuracy + '% · 💻 Exercises ' + (entry.exerciseRate || 0) + '% · 🎬 ' + (entry.progressPercent || 0) + '% watched</div>'
+            : '') +
           '</div>' +
           '<div style="font-size:0.85rem;font-weight:700;color:#4ade80;">' + sc + '%</div>' +
           '</div>';

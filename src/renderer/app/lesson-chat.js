@@ -50,9 +50,11 @@ function _renderChatMessage(m) {
     ? '<img src="assets/codo.jpg" alt="Codo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>'
     : sanitize(isInstructor ? 'IN' : (m.senderName ? m.senderName.charAt(0).toUpperCase() : 'U'));
 
-  var bubbleBg = isAi ? 'rgba(96,165,250,0.1)' : (mine ? 'rgba(108,71,255,0.15)' : 'rgba(255,255,255,0.04)');
-  var bubbleBorder = isAi ? 'rgba(96,165,250,0.3)' : (mine ? 'rgba(108,71,255,0.3)' : 'var(--border)');
-  var radius = mine ? '10px 0 10px 10px' : '0 10px 10px 10px';
+  // Website AskTab bubble colours: ai = sky-400/10 + sky-400/25 border, instructor = amber-400/10 + /25,
+  // mine = violet-600/40, others = white/5.
+  var bubbleBg = isAi ? 'rgba(56,189,248,0.10)' : (isInstructor ? 'rgba(251,191,36,0.10)' : (mine ? 'rgba(124,58,237,0.40)' : 'rgba(255,255,255,0.05)'));
+  var bubbleBorder = isAi ? 'rgba(56,189,248,0.25)' : (isInstructor ? 'rgba(251,191,36,0.25)' : 'transparent');
+  var radius = '16px';
 
   var who = sanitize(m.senderName || 'User') + (isAi ? ' · AI Helper' : (isInstructor ? ' · Instructor' : ''));
 
@@ -63,14 +65,14 @@ function _renderChatMessage(m) {
   var isConfirmation = /has been notified|asked to connect with our expert/i.test(m.text || '');
   var showExpertBtn = isAi && !isConfirmation && !_chatIsInstructor;
   var expertBtnHtml = showExpertBtn
-    ? '<div style="margin-top:8px;"><button onclick="connectWithExpert(this)" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:20px;padding:6px 14px;color:#fbbf24;font-size:0.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i class="fas fa-user-graduate"></i> Connect with our Expert</button></div>'
+    ? '<div style="margin-top:8px;"><button onclick="connectWithExpert(this)" style="background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.30);border-radius:8px;padding:6px 12px;color:#fcd34d;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i class="fas fa-user-graduate"></i> Connect with our Expert</button></div>'
     : '';
 
   wrap.innerHTML =
     '<div style="width:30px;height:30px;border-radius:50%;background:' + avatarBg + ';display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;">' + avatarInner + '</div>' +
     '<div style="max-width:78%;">' +
-      '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:3px;' + (mine ? 'text-align:right;' : '') + '">' + who + '</div>' +
-      '<div style="background:' + bubbleBg + ';border:1px solid ' + bubbleBorder + ';border-radius:' + radius + ';padding:10px 14px;font-size:0.85rem;color:var(--text);line-height:1.6;white-space:pre-wrap;word-break:break-word;">' + sanitize(m.text) + expertBtnHtml + '</div>' +
+      '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);margin-bottom:2px;' + (mine ? 'text-align:right;' : '') + '">' + who + '</div>' +
+      '<div style="background:' + bubbleBg + ';border:1px solid ' + bubbleBorder + ';border-radius:' + radius + ';padding:10px 16px;font-size:14px;color:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;">' + sanitize(m.text) + expertBtnHtml + '</div>' +
     '</div>';
 
   messages.appendChild(wrap);

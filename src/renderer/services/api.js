@@ -156,7 +156,8 @@ const CoursesAPI = {
   getByIdSigned: (id) => apiRequest('/api/courses/' + id + '?signed=true'),
   // "Sign on play" — signed, ready-to-stream data for ONE lesson (fetched only
   // when the user opens that lesson, instead of signing every lesson upfront).
-  getLessonPlay: (lessonId) => apiRequest('/api/lessons/' + lessonId + '/play'),
+  // ?hlsOnly=1: no MP4 links when the HLS stream is ready (content protection).
+  getLessonPlay: (lessonId) => apiRequest('/api/lessons/' + lessonId + '/play?hlsOnly=1'),
 
   // HLS auth — returns CloudFront signed cookies scoped to hls/<mediaId>/*
   // plus the stable master playlist URL. Mirrors the mobile getLessonHlsAuth.

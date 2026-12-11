@@ -774,8 +774,9 @@ async function openVideoFromBackend(courseId, moduleId, lessonId) {
     if (!_bestQ && _qKeys.length) _bestQ = _qKeys[0];
     var _playUrl = _bestQ ? _qUrls[_bestQ] : (lesson.videoUrl || '');
 
-    // Locked = no playable source at all (empty videoUrl AND no qualities).
-    if (!_playUrl) {
+    // Locked = no playable source at all (no MP4 AND no HLS stream). HLS-only
+    // lessons (server sends no MP4 links when the stream is ready) still play.
+    if (!_playUrl && !lesson.hlsMasterUrl) {
       alert('This lesson is locked. Please enroll in the course to access it.');
       openPaymentPage(courseId);
       return;

@@ -1,0 +1,144 @@
+/* ═══ DASHBOARD — "Sunny Classroom" bright look, same as the website's /my/dashboard ═══
+   The website shows ONLY the dashboard in the bright theme (cream page, white cards,
+   light sidebar + top bar). Every rule is scoped to "dashboard is the active page", so
+   all other pages keep the dark look exactly as before. !important is needed to beat
+   the inline styles used in index.html. */
+.app:has(#page-dashboard.active) { --ck-ink: #1E1B4B; --ck-muted: #6B7280; }
+
+/* ── Page + shell ─────────────────────────────────────────── */
+.app:has(#page-dashboard.active) .main-content { background: #F7F6FB !important; color: #1E1B4B; }
+.app:has(#page-dashboard.active) .main-content::before { display: none !important; }
+.app:has(#page-dashboard.active) #app-topbar { background: rgba(247,246,251,0.92) !important; backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+
+/* Sidebar */
+.app:has(#page-dashboard.active) .sidebar { background: #fff !important; border-right: 2px solid #EDE9FE !important; }
+.app:has(#page-dashboard.active) .sidebar-logo { color: #1E1B4B !important; border-bottom: 2px solid #F5F3FF !important; font-weight: 900; }
+.app:has(#page-dashboard.active) .sidebar-logo span span { background: none !important; -webkit-text-fill-color: #F59E0B !important; color: #F59E0B !important; }
+.app:has(#page-dashboard.active) .sidebar-logo img { box-shadow: 0 0 0 2px #EDE9FE; }
+.app:has(#page-dashboard.active) .ck-nav-group-title { color: #9CA3AF !important; font-weight: 900; }
+.app:has(#page-dashboard.active) .sidebar .nav-item { color: #4B5563 !important; }
+.app:has(#page-dashboard.active) .sidebar .nav-item:hover { color: #1E1B4B !important; background: #F5F3FF !important; box-shadow: none !important; }
+.app:has(#page-dashboard.active) .sidebar .nav-item:hover i { color: inherit; filter: none; }
+.app:has(#page-dashboard.active) .sidebar .nav-item.active { color: #1E1B4B !important; font-weight: 900; background: rgba(139,92,246,0.09) !important; box-shadow: inset 4px 0 0 #8b5cf6 !important; }
+.app:has(#page-dashboard.active) .sidebar .nav-item.active i { filter: none; }
+.app:has(#page-dashboard.active) .sidebar .nav-item.active .ck-nav-ic { background: #8b5cf6 !important; box-shadow: 0 4px 0 rgba(139,92,246,0.6) !important; }
+.app:has(#page-dashboard.active) .sidebar-nav::-webkit-scrollbar-thumb { background-color: #D4D0E8; }
+.app:has(#page-dashboard.active) #ck-ask-codo > div { background: #fff !important; }
+.app:has(#page-dashboard.active) #ck-ask-codo:hover > div { background: #FAF5FF !important; }
+.app:has(#page-dashboard.active) #ck-ask-codo > div > div:nth-child(1) span { border-color: #fff !important; }
+.app:has(#page-dashboard.active) #ck-ask-codo > div > div:nth-child(2) > div:nth-child(1) { color: #1E1B4B !important; }
+.app:has(#page-dashboard.active) #ck-ask-codo > div > div:nth-child(2) > div:nth-child(2) { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #ck-ask-codo .ck-codo-arrow { color: #7C3AED !important; }
+
+/* Top bar pills (website: white pills with 2px lavender borders, yellow coin button) */
+.app:has(#page-dashboard.active) #app-topbar > div:nth-child(1) { background: #fff !important; border: 2px solid #DBEAFE !important; color: #2563EB !important; }
+.app:has(#page-dashboard.active) #ck-topbar-level { background: #fff !important; border: 2px solid #DDD6FE !important; }
+.app:has(#page-dashboard.active) #ck-topbar-level-title { color: #5B21B6 !important; font-weight: 900 !important; }
+.app:has(#page-dashboard.active) #ck-topbar-level-title + span { background: #EDE9FE !important; }
+.app:has(#page-dashboard.active) #app-topbar-coins { background: #FFD84D !important; border: none !important; border-bottom: 4px solid #E0A800 !important; padding: 6px 14px !important; }
+.app:has(#page-dashboard.active) #topbar-coins-count { color: #7C2D12 !important; font-weight: 900 !important; font-size: 0.88rem !important; }
+.app:has(#page-dashboard.active) #ck-rewards-wrap > div:first-child,
+.app:has(#page-dashboard.active) #topbar-leaderboard-btn,
+.app:has(#page-dashboard.active) #app-topbar > div:nth-child(6),
+.app:has(#page-dashboard.active) #topbar-notif-btn { background: #fff !important; border: 2px solid #EDE9FE !important; padding: 8px !important; }
+.app:has(#page-dashboard.active) #ck-rewards-wrap > div:first-child i { color: #DB2777 !important; }
+.app:has(#page-dashboard.active) #topbar-leaderboard-btn i { color: #D97706 !important; }
+.app:has(#page-dashboard.active) #refresh-icon { color: #16A34A !important; }
+.app:has(#page-dashboard.active) #topbar-notif-btn i { color: #7C3AED !important; }
+.app:has(#page-dashboard.active) #app-topbar > div:nth-child(7) { background: #E0F2FE !important; border: 2px solid #BAE6FD !important; color: #0369A1 !important; font-weight: 900 !important; }
+.app:has(#page-dashboard.active) #app-topbar-profile-btn { border: 2px solid #F9A8D4 !important; box-shadow: 0 0 0 2px #F7F6FB; }
+
+/* Dropdowns / notification panel (website: white panels) */
+.app:has(#page-dashboard.active) #ck-rewards-menu,
+.app:has(#page-dashboard.active) #app-topbar-dropdown { background: #fff !important; border: 2px solid #EDE9FE !important; color: #1E1B4B; box-shadow: 0 16px 40px rgba(76,29,149,0.18) !important; }
+.app:has(#page-dashboard.active) #ck-rewards-menu > div:first-child { background: #F7F6FB !important; border-bottom: 2px solid #F5F3FF !important; }
+.app:has(#page-dashboard.active) #ck-rewards-menu > div:first-child div:first-child { color: #1E1B4B !important; }
+.app:has(#page-dashboard.active) #ck-rewards-menu > div:first-child div:last-child { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #app-topbar-dropdown > div:first-child { background: linear-gradient(135deg,#EDE9FE,#FFF7E6,#E0F2FE) !important; border-bottom: none !important; }
+.app:has(#page-dashboard.active) #ck-menu-name { color: #1E1B4B !important; font-weight: 900 !important; }
+.app:has(#page-dashboard.active) #ck-menu-email { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #ck-menu-level { background: rgba(255,255,255,0.8) !important; }
+.app:has(#page-dashboard.active) #ck-menu-level-text { color: #B45309 !important; }
+.app:has(#page-dashboard.active) #ck-menu-level-xp { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #ck-menu-level-bar { background: linear-gradient(90deg,#fbbf24,#ec4899); }
+.app:has(#page-dashboard.active) #ck-menu-level > div:last-child { background: #EDE9FE !important; }
+.app:has(#page-dashboard.active) #app-topbar-dropdown > div:last-child { border-top: 2px solid #F5F3FF !important; }
+.app:has(#page-dashboard.active) .ck-menu-item { color: #1E1B4B; }
+.app:has(#page-dashboard.active) .ck-menu-item b { color: #1E1B4B !important; font-weight: 800; }
+.app:has(#page-dashboard.active) .ck-menu-item small { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) .ck-menu-item:hover { background: #F5F3FF !important; }
+.app:has(#page-dashboard.active) #notif-panel { background: #fff !important; border: 2px solid #EDE9FE !important; box-shadow: 0 16px 40px rgba(76,29,149,0.18) !important; }
+
+/* ── Welcome banner (same purple gradient as the website) ───── */
+.app:has(#page-dashboard.active) #page-dashboard .welcome-banner {
+  background: radial-gradient(circle at 65% 50%, rgba(124,47,255,0.35) 0%, rgba(91,32,180,0.15) 25%, transparent 50%), radial-gradient(circle at 78% 30%, rgba(236,72,153,0.18) 0%, transparent 32%), linear-gradient(100deg, #1E0B4B 0%, #2A1065 35%, #3B1383 60%, #24104F 100%) !important;
+  border: none !important; border-radius: 24px !important; min-height: 200px !important; padding: 24px !important;
+  box-shadow: 0 20px 40px -18px rgba(76,29,149,0.55) !important;
+}
+.app:has(#page-dashboard.active) #page-dashboard .welcome-banner > div[style*="max-width: 55%"] > div:first-child span#user-level-badge { background: rgba(255,255,255,0.10) !important; border: 1px solid rgba(255,255,255,0.15) !important; color: rgba(255,255,255,0.9) !important; padding: 4px 12px !important; border-radius: 999px !important; }
+.app:has(#page-dashboard.active) #page-dashboard .welcome-banner button.btn { background: linear-gradient(to right, #FFD84D, #FFB020) !important; color: #3B0764 !important; font-weight: 800 !important; box-shadow: 0 8px 22px rgba(255,184,32,0.35) !important; padding: 10px 24px !important; }
+.app:has(#page-dashboard.active) #page-dashboard .welcome-banner button.btn:hover { box-shadow: 0 12px 28px rgba(255,184,32,0.5) !important; }
+.app:has(#page-dashboard.active) #page-dashboard .welcome-banner p[onclick] { color: #E9D5FF !important; text-shadow: none !important; font-weight: 600 !important; }
+
+/* ── Level & XP card (website: light lavender, one row) ───── */
+.app:has(#page-dashboard.active) #ck-xp-card { background: #F3F1FB !important; border: 1.5px solid #DDD6F7 !important; border-radius: 20px !important; box-shadow: 0 6px 18px -10px rgba(101,56,255,0.25) !important; padding: 12px 16px !important; }
+.app:has(#page-dashboard.active) #ck-xp-card > div:nth-child(1) { background: rgba(101,56,255,0.07) !important; }
+.app:has(#page-dashboard.active) #ck-xp-card > div:nth-child(2) { background: rgba(255,196,0,0.10) !important; }
+.app:has(#page-dashboard.active) #ck-xp-title { color: #5B2EF0 !important; }
+.app:has(#page-dashboard.active) #ck-xp-total,
+.app:has(#page-dashboard.active) #ck-xp-next { color: #5C6680 !important; }
+.app:has(#page-dashboard.active) #ck-xp-card div:has(> #ck-xp-bar) { background: #E2DCF7 !important; }
+.app:has(#page-dashboard.active) #ck-xp-card div[onclick] { background: #fff !important; border: 1px solid #E8E4F6 !important; }
+.app:has(#page-dashboard.active) #ck-xp-card div[onclick]:hover { background: #FAF9FF !important; }
+.app:has(#page-dashboard.active) #ck-xp-card div[onclick] span:first-child { color: #5B2EF0 !important; }
+.app:has(#page-dashboard.active) #ck-xp-how-arrow { color: #5C6680 !important; }
+.app:has(#page-dashboard.active) #ck-xp-how span { background: #fff !important; border: 1px solid #E8E4F6 !important; color: #4B3FA0 !important; }
+
+/* ── Stat cards (white cards, tinted icon tiles, coloured link text) ───── */
+.app:has(#page-dashboard.active) #page-dashboard .stat-card { background: #fff !important; border: 1px solid #ECEAF5 !important; border-radius: 22px !important; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px -6px rgba(76,29,149,0.10) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(16,24,40,0.05), 0 18px 36px -10px rgba(76,29,149,0.20) !important; border-color: #ECEAF5 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card::before { filter: none !important; width: 112px !important; height: 112px !important; top: -40px !important; right: -40px !important; opacity: 0.6 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="enrolled"]::before { background: #F3EEFF !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="videos"]::before { background: #EAFBF0 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="achievements"]::before { background: #FFF6E0 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="weekly"]::before { background: #E9F9EF !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card .icon-badge { width: 48px; height: 48px; border-radius: 12px; border: none !important; box-shadow: none !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="enrolled"] .icon-badge { background: #F3EEFF !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="videos"] .icon-badge { background: #EAFBF0 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="achievements"] .icon-badge { background: #FFF6E0 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="weekly"] .icon-badge { background: #E9F9EF !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card .stat-number { color: #1E1B4B !important; text-shadow: none !important; font-size: 2.1rem !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card .stat-number span[style*="#64748b"] { color: #9CA3AF !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card .stat-label { color: #1E1B4B !important; font-size: 0.95rem !important; font-weight: 700 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card .stat-subtext { color: #6B7280 !important; font-size: 0.82rem !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card .stat-cta { background: transparent !important; border: none !important; padding: 0 !important; font-size: 0.82rem !important; font-weight: 700 !important; border-radius: 0 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="enrolled"] .stat-cta { color: #7C3AED !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="videos"] .stat-cta { color: #16A34A !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="achievements"] .stat-cta { color: #D97706 !important; }
+.app:has(#page-dashboard.active) #page-dashboard .stat-card[data-card="weekly"] .stat-cta { color: #16A34A !important; }
+
+/* ── Continue Learning + Recommended ───────────────────────── */
+.app:has(#page-dashboard.active) #page-dashboard h3 { color: #1E1B4B !important; text-shadow: none !important; }
+.app:has(#page-dashboard.active) #continue-xp-reward { background: #FFF6E0 !important; border: none !important; color: #B45309 !important; border-radius: 999px !important; padding: 4px 12px !important; }
+.app:has(#page-dashboard.active) #page-dashboard .continue-card { background: #fff !important; border: 1px solid #ECEAF5 !important; border-radius: 22px !important; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px -6px rgba(76,29,149,0.10) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.app:has(#page-dashboard.active) #page-dashboard .continue-card:hover { border-color: #ECEAF5 !important; box-shadow: 0 2px 4px rgba(16,24,40,0.05), 0 18px 36px -10px rgba(76,29,149,0.20) !important; }
+.app:has(#page-dashboard.active) #continue-title { color: #1E1B4B !important; }
+.app:has(#page-dashboard.active) #continue-subtitle { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #continue-progress-fill { background: linear-gradient(90deg,#7C3AED,#A855F7,#EC4899) !important; animation: none !important; box-shadow: none !important; }
+.app:has(#page-dashboard.active) .continue-card div:has(> #continue-progress-fill) { background: #EEF0F4 !important; }
+.app:has(#page-dashboard.active) #continue-progress-text { color: #6D28D9 !important; font-weight: 700 !important; }
+.app:has(#page-dashboard.active) #continue-time-left { color: #9CA3AF !important; }
+.app:has(#page-dashboard.active) #continue-lessons-count { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #continue-badge-hint { color: #B45309 !important; opacity: 1 !important; }
+.app:has(#page-dashboard.active) #continue-resume-btn { background: #7C3AED !important; border: none !important; border-radius: 12px !important; box-shadow: 0 6px 16px rgba(124,58,237,0.3) !important; filter: none !important; }
+.app:has(#page-dashboard.active) #continue-resume-btn:hover { background: #6D28D9 !important; box-shadow: 0 6px 16px rgba(124,58,237,0.4) !important; }
+.app:has(#page-dashboard.active) #dashboard-recommended-grid { gap: 24px !important; }
+.app:has(#page-dashboard.active) #page-dashboard > div[style*="justify-content:space-between"] > div[onclick] { color: #7C3AED !important; font-weight: 700 !important; font-size: 0.88rem !important; }
+
+/* Recommended course cards: white card, dark text, lavender chips */
+.app:has(#page-dashboard.active) #dashboard-recommended-grid .course-card { background: #fff !important; border: 1px solid #ECEAF5 !important; border-radius: 22px !important; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 8px 24px -6px rgba(76,29,149,0.10) !important; }
+.app:has(#page-dashboard.active) #dashboard-recommended-grid .course-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(16,24,40,0.05), 0 18px 36px -10px rgba(76,29,149,0.20) !important; }
+.app:has(#page-dashboard.active) #dashboard-recommended-grid .course-card h3 { color: #1E1B4B !important; text-transform: uppercase; font-weight: 800 !important; }
+.app:has(#page-dashboard.active) #dashboard-recommended-grid .course-card p { color: #6B7280 !important; }
+.app:has(#page-dashboard.active) #dashboard-recommended-grid .course-card span[style*="border-radius:6px"] { background: #F5F3FF !important; border: none !important; color: #5B21B6 !important; border-radius: 8px !important; }
+.app:has(#page-dashboard.active) #dashboard-recommended-grid .course-card span[style*="border-radius:8px"] { background: #FFFBEB !important; border: 1px solid #FDE68A !important; color: #B45309 !important; }

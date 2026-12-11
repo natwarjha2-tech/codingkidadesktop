@@ -33,22 +33,35 @@ function lrecToggle() {
   var panel = document.getElementById('live-recordings-panel');
   var list = document.getElementById('live-list');
   var empty = document.getElementById('live-empty');
-  var btn = document.getElementById('live-recordings-btn');
+  var chips = document.getElementById('live-chips');
+  var loadingEl = document.getElementById('live-loading');
+  var tabC = document.getElementById('live-tab-classes');
+  var tabR = document.getElementById('live-tab-recs');
   if (!panel) return;
 
   _lrecOpen = !_lrecOpen;
 
+  if (tabC) tabC.classList.toggle('active', !_lrecOpen);
+  if (tabR) tabR.classList.toggle('active', _lrecOpen);
+
   if (_lrecOpen) {
     if (list) list.style.display = 'none';
     if (empty) empty.style.display = 'none';
+    if (chips) chips.style.display = 'none';
+    if (loadingEl) loadingEl.style.display = 'none';
     panel.style.display = 'block';
-    if (btn) { btn.classList.add('btn-primary'); btn.classList.remove('btn-outline'); }
     _lrecRender();
   } else {
     panel.style.display = 'none';
-    if (list) list.style.display = 'flex';
-    if (btn) { btn.classList.remove('btn-primary'); btn.classList.add('btn-outline'); }
+    if (list) list.style.display = '';
+    // Re-draw the class list so the empty state / chips come back correctly.
+    if (typeof _liveRepaint === 'function') _liveRepaint();
   }
+}
+
+// Tab buttons: open (true) or close (false) the recordings panel.
+function lrecSet(open) {
+  if (!!open !== !!_lrecOpen) lrecToggle();
 }
 
 // Render the library: instant paint from cache if present, then refresh from
@@ -70,8 +83,7 @@ async function _lrecRender() {
     _lrecRenderTree(cached.courses);
   } else {
     panel.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:center;padding:40px 0;">' +
-      '<i class="fas fa-spinner fa-spin" style="font-size:1.4rem;color:var(--primary);"></i></div>';
+      '<div class="lv-loading"><div class="lv-spin-wrap" style="width:48px;height:48px;"><div class="lv-spin" style="width:48px;height:48px;"></div></div><p>Loading recordings…</p></div>';
   }
 
   if (_lrecLoading) return;
@@ -81,7 +93,7 @@ async function _lrecRender() {
       headers: { Authorization: 'Bearer ' + token },
     });
     if (res.status === 503) {
-      panel.innerHTML = _lrecMsg('Live classes are not enabled yet.');
+      panel.innerHTML = _lrecMsg('Your teacher hasn\'t set up live classes. Check back soon!', 'Live classes not enabled yet');
       return;
     }
     var data = await res.json().catch(function () { return {}; });
@@ -107,7 +119,7 @@ function _lrecRenderTree(courses) {
   if (!panel) return;
 
   if (!courses || courses.length === 0) {
-    panel.innerHTML = _lrecMsg('No recordings yet. Recorded classes will appear here once available.');
+    panel.innerHTML = _lrecMsg('Recorded classes will appear here once your teacher saves them.', 'No recordings yet');
     return;
   }
 
@@ -118,12 +130,11 @@ function _lrecRenderTree(courses) {
     classes.forEach(function (c) { recCount += (c.recordings ? c.recordings.length : 0); });
 
     html +=
-      '<div class="lrec-course">' +
-        '<button type="button" class="lrec-course-head" onclick="lrecToggleCourse(' + ci + ')">' +
-          '<span class="lrec-course-title"><i class="fas fa-folder"></i> ' + sanitize(course.courseTitle || 'Course') + '</span>' +
-          '<span class="lrec-course-meta">' + recCount + ' recording' + (recCount === 1 ? '' : 's') +
-            ' <i class="fas fa-chevron-down lrec-caret" id="lrec-caret-' + ci + '"></i></span>' +
-        '</button>' +
+      '<div class="lrec-course lv-rec-course">' +
+        '<div class="lrec-course-head lv-rec-head">' +
+          '<span class="lv-rec-folder">📁</span>' +
+          '<b>' + sanitize(course.courseTitle || 'Course') + '</b>' +
+        '</div>' +
         '<div class="lrec-course-body" id="lrec-body-' + ci + '">';
 
     classes.forEach(function (c) {
@@ -131,7 +142,7 @@ function _lrecRenderTree(courses) {
       if (recs.length === 0) return;
       html +=
         '<div class="lrec-class">' +
-          '<div class="lrec-class-title"><i class="fas fa-chalkboard"></i> ' + sanitize(c.title || 'Live Class') +
+          '<div class="lrec-class-title">🧑‍🏫 ' + sanitize(c.title || 'Live Class') +
             (c.endedAt ? ' <span class="lrec-class-date">· ' + sanitize(_lrecFmtDate(c.endedAt)) + '</span>' : '') +
           '</div>';
       recs.forEach(function (r, ri) {
@@ -152,9 +163,10 @@ function _lrecRenderTree(courses) {
             'data-hls="' + encodeURIComponent(r.hlsStatus || '') + '" ' +
             'data-title="' + encodeURIComponent((c.title || 'Live Class') + ' — ' + label) + '"' +
             (preparing ? ' title="This recording is being prepared. Please check back in a few minutes."' : '') + '>' +
-            '<span class="lrec-item-left"><i class="fas ' + (preparing ? 'fa-spinner fa-spin' : 'fa-circle-play') + '"></i> ' + label +
-              (preparing ? ' <span class="lrec-item-dur">· Processing…</span>' : '') + '</span>' +
-            (dur ? '<span class="lrec-item-dur">' + dur + '</span>' : '') +
+            '<span class="lv-rec-tile">' + (preparing ? '⏳' : '<i class="fas fa-play"></i>') + '</span>' +
+            '<span class="lv-rec-txt"><span class="lv-rec-label">' + label + '</span>' +
+              (preparing ? '<span class="lv-rec-sub">Processing…</span>' : (dur ? '<span class="lv-rec-sub">⏱ ' + dur + '</span>' : '')) +
+            '</span>' +
           '</button>';
         // Host only: delete this recording.
         if (c.canDelete && r.id) {
@@ -532,7 +544,15 @@ function _lrecClosePlayer() {
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
-function _lrecMsg(text) {
+function _lrecMsg(text, title) {
+  // Website look: big emoji + title + text in a soft card.
+  return '<div class="lv-state">' +
+    '<div class="lv-state-ic">🎞️</div>' +
+    '<h3>' + sanitize(title || 'Recordings') + '</h3>' +
+    '<p>' + sanitize(text) + '</p></div>';
+}
+
+function _lrecMsgOld(text) {
   return '<div style="text-align:center;color:var(--muted);padding:40px 16px;border:1px dashed var(--border);' +
     'border-radius:12px;background:rgba(255,255,255,0.02);">' + sanitize(text) + '</div>';
 }
@@ -542,7 +562,7 @@ function _lrecFmtDate(iso) {
   try {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   } catch (e) { return ''; }
 }
 

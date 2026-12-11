@@ -6,7 +6,7 @@
   --accent: #ff6b35;
   --dark: #0f0f1a;
   --dark2: #1a1a2e;
-  --card-bg: #16213e;
+  --card-bg: #161626; /* website classroom card colour (was #16213e, a blue-navy that doesn't match) */
   --text: #e2e8f0;
   --muted: #94a3b8;
   --border: rgba(255,255,255,0.08);
@@ -3509,3 +3509,100 @@ body {
 .lr-modal-btn.danger:hover { background: rgba(220,38,90,1); }
 .lr-modal-btn.ghost { background: transparent; color: var(--muted); }
 .lr-modal-btn.ghost:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+/* ═══ LIVE CLASSES PAGE — same look as the website classroom (/my/live) ═══════ */
+.lv-wrap { max-width: 1400px; margin: 0 auto; }
+.lv-hero { position: relative; overflow: hidden; margin-bottom: 24px; padding: 28px; border-radius: 24px; border: 1px solid rgba(139,92,246,0.15); background: linear-gradient(to bottom right, #0d0b2a, #1a0a3e); }
+.lv-blob { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(64px); }
+.lv-blob-1 { right: -40px; top: -40px; width: 288px; height: 288px; background: rgba(124,58,237,0.2); }
+.lv-blob-2 { bottom: 0; left: 80px; width: 160px; height: 160px; background: rgba(236,72,153,0.15); }
+.lv-hero-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.lv-hero-title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.lv-hero-title h1 { margin: 0; font-size: 1.875rem; font-weight: 800; color: #fff; }
+.lv-hero-ic { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; background: rgba(239,68,68,0.2); color: #f87171; font-size: 0.95rem; }
+.lv-hero-sub { margin: 0; color: #94a3b8; font-size: 1rem; }
+.lv-tabs { display: flex; gap: 8px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,0.05); }
+.lv-tab { border: none; background: transparent; color: #94a3b8; padding: 8px 20px; border-radius: 12px; font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.lv-tab:hover { color: #fff; }
+.lv-tab.active { color: #fff; background: linear-gradient(to right, #7c3aed, #8b5cf6); box-shadow: 0 2px 10px rgba(139,92,246,0.4); }
+
+.lv-loading { flex-direction: column; align-items: center; gap: 12px; padding: 64px 0; text-align: center; }
+.lv-loading p { margin: 0; color: #94a3b8; }
+.lv-spin-wrap { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; color: #a78bfa; }
+.lv-spin { position: absolute; inset: 0; width: 56px; height: 56px; border-radius: 50%; border: 4px solid rgba(139,92,246,0.3); border-top-color: #8b5cf6; animation: lvSpin 1s linear infinite; box-sizing: border-box; }
+@keyframes lvSpin { to { transform: rotate(360deg); } }
+
+.lv-state { text-align: center; padding: 72px 20px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); }
+.lv-state.lv-state-violet { border-color: rgba(167,139,250,0.2); background: linear-gradient(to bottom right, rgba(124,58,237,0.1), rgba(236,72,153,0.05)); }
+.lv-state-ic { font-size: 3.75rem; margin-bottom: 8px; }
+.lv-state h3 { margin: 12px 0 0; font-size: 1.25rem; font-weight: 800; color: #fff; }
+.lv-state p { margin: 8px auto 0; max-width: 380px; color: #94a3b8; }
+.lv-state-btn { display: inline-block; margin-top: 20px; padding: 12px 24px; border: none; border-radius: 12px; background: linear-gradient(to right, #7c3aed, #ec4899); color: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+.lv-chips { flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.lv-chip { padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #94a3b8; font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.lv-chip:hover { color: #fff; }
+.lv-chip span { margin-left: 4px; font-size: 0.75rem; opacity: 0.7; }
+.lv-chip.active { border-color: #a78bfa; background: rgba(139,92,246,0.25); color: #fff; }
+
+.lv-group { margin-bottom: 32px; }
+.lv-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lv-group-head h2 { margin: 0; font-size: 1.125rem; font-weight: 800; color: #fff; }
+.lv-group-ic { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(139,92,246,0.2); font-size: 1rem; }
+.lv-count { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); color: #94a3b8; font-size: 0.75rem; font-weight: 600; }
+.lv-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 900px) { .lv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .lv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.live-card.lv-card { position: relative; display: block; overflow: hidden; padding: 20px; border-radius: 16px; border: 1px solid rgba(167,139,250,0.15); background: rgba(22,22,38,0.9); box-shadow: 0 8px 28px rgba(0,0,0,0.4); transition: transform 0.25s, box-shadow 0.25s; }
+.live-card.lv-card:hover { transform: translateY(-4px); }
+.live-card.lv-card.is-live { border-color: rgba(239,68,68,0.4); box-shadow: 0 8px 28px rgba(239,68,68,0.15); }
+.lv-glow { position: absolute; right: -40px; top: -40px; width: 128px; height: 128px; border-radius: 50%; pointer-events: none; filter: blur(48px); background: rgba(124,58,237,0.1); }
+.lv-card.is-live .lv-glow { background: rgba(239,68,68,0.2); }
+.lv-card-in { position: relative; }
+.lv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.lv-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 800; line-height: 1.25; color: #fff; }
+.lv-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lv-ping { position: relative; flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: lvPing 1.5s cubic-bezier(0,0,0.2,1) infinite; }
+@keyframes lvPing { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); } 75%, 100% { box-shadow: 0 0 0 8px rgba(239,68,68,0); } }
+.lv-badge { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid rgba(167,139,250,0.25); background: rgba(139,92,246,0.1); color: #c4b5fd; }
+.lv-badge.is-live { border-color: transparent; background: rgba(239,68,68,0.2); color: #fca5a5; }
+.lv-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 0.75rem; color: #94a3b8; }
+.lv-pills span { display: inline-flex; align-items: center; gap: 4px; }
+.lv-pills i { font-size: 0.7rem; }
+.lv-agenda { margin: 0 0 12px; font-size: 0.875rem; color: #64748b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.live-countdown.lv-countdown { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(251,191,36,0.2); background: rgba(251,191,36,0.05); color: #fcd34d; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lv-cta { display: block; }
+.lv-btn-row { display: flex; gap: 8px; }
+.lv-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 20px; border-radius: 12px; border: none; font-size: 0.875rem; font-weight: 800; cursor: pointer; font-family: inherit; transition: box-shadow 0.2s, transform 0.2s; color: #fff; }
+.lv-btn-join { background: linear-gradient(to right, #dc2626, #ef4444); box-shadow: 0 3px 12px rgba(239,68,68,0.5); }
+.lv-btn-join:hover { box-shadow: 0 5px 18px rgba(239,68,68,0.7); }
+.lv-btn-end { width: auto; background: transparent; border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; }
+.lv-btn-end:hover { background: rgba(239,68,68,0.15); }
+.lv-btn-sched { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #64748b; font-weight: 600; cursor: not-allowed; }
+.lv-btn:disabled { opacity: 1; }
+
+/* Recordings (website look) */
+.lrec-course.lv-rec-course { margin-bottom: 24px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); background: rgba(22,22,38,0.8); }
+.lv-rec-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); cursor: default; }
+.lv-rec-head b { font-size: 1rem; font-weight: 800; color: #fff; }
+.lv-rec-folder { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px; background: rgba(139,92,246,0.2); font-size: 1.1rem; }
+.lv-rec-course .lrec-course-body { padding: 0; }
+.lv-rec-course .lrec-class { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.lv-rec-course .lrec-class:last-child { border-bottom: none; }
+.lv-rec-course .lrec-class-title { margin: 0 0 12px; font-size: 0.875rem; font-weight: 700; color: #fff; }
+.lv-rec-course .lrec-class-date { font-size: 0.75rem; font-weight: 400; color: #64748b; }
+.lv-rec-course .lrec-class { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lv-rec-course .lrec-class-title { grid-column: 1 / -1; }
+.lv-rec-course .lrec-row { margin: 0; }
+.lv-rec-course .lrec-item { margin: 0; padding: 16px; justify-content: flex-start; gap: 12px; border-radius: 12px; border: 1px solid rgba(167,139,250,0.2); background: rgba(139,92,246,0.1); text-align: left; }
+.lv-rec-course .lrec-item:hover { border-color: rgba(167,139,250,0.5); background: rgba(139,92,246,0.2); }
+.lv-rec-course .lrec-item.lrec-item-processing { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); }
+.lv-rec-tile { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; background: #7c3aed; box-shadow: 0 3px 10px rgba(139,92,246,0.5); color: #fff; font-size: 0.95rem; transition: transform 0.2s; }
+.lrec-item:hover .lv-rec-tile { transform: scale(1.1); }
+.lrec-item-processing .lv-rec-tile { background: rgba(255,255,255,0.05); box-shadow: none; font-size: 1.25rem; }
+.lv-rec-txt { display: flex; flex-direction: column; text-align: left; }
+.lv-rec-label { font-weight: 700; color: #fff; }
+.lrec-item-processing .lv-rec-label { font-weight: 600; color: #94a3b8; }
+.lv-rec-sub { font-size: 0.75rem; color: #94a3b8; }
+.lrec-item-processing .lv-rec-sub { color: #64748b; }

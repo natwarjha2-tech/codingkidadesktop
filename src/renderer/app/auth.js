@@ -41,6 +41,35 @@ async function login() {
   }
 }
 
+// ── Sign-up: read the Terms / Privacy Policy without leaving the form ────────
+var CK_LEGAL_URLS = {
+  terms: 'https://www.codingkida.com/terms?embed=1',
+  privacy: 'https://www.codingkida.com/privacy?embed=1',
+};
+function ckLegalTab(doc) {
+  var frame = document.getElementById('ck-legal-frame');
+  if (frame) frame.src = CK_LEGAL_URLS[doc] || CK_LEGAL_URLS.terms;
+  ['terms', 'privacy'].forEach(function (d) {
+    var b = document.getElementById('ck-legal-tab-' + d);
+    if (b) { b.style.borderBottomColor = d === doc ? '#7c3aed' : 'transparent'; b.style.color = d === doc ? '#7c3aed' : '#64748b'; }
+  });
+}
+function ckOpenLegal(doc) {
+  var m = document.getElementById('ck-legal-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  ckLegalTab(doc || 'terms');
+}
+function ckCloseLegal() {
+  var m = document.getElementById('ck-legal-modal');
+  if (m) m.style.display = 'none';
+}
+function ckAgreeLegal() {
+  var box = document.getElementById('signup-terms');
+  if (box) box.checked = true;
+  ckCloseLegal();
+}
+
 async function signup() {
   const name = document.getElementById('signup-name').value.trim();
   const email = document.getElementById('signup-email').value.trim();
@@ -49,6 +78,9 @@ async function signup() {
   const parentName = document.getElementById('signup-parent-name').value.trim();
   const parentEmail = document.getElementById('signup-parent-email').value.trim();
   const parentPhone = document.getElementById('signup-parent-phone').value.trim();
+  const studentClass = (document.getElementById('signup-class') || {}).value || '';
+  const school = ((document.getElementById('signup-school') || {}).value || '').replace(/\s+/g, ' ').trim();
+  const agreed = !!(document.getElementById('signup-terms') || {}).checked;
   hideAuthError('signup');
 
   if (!name || !email || !password || !dob) {
@@ -57,16 +89,19 @@ async function signup() {
   }
   var problem = ckValidateName(name) || ckValidateEmail(email) || ckValidateDob(dob) || ckValidatePassword(password, email);
   if (problem) { showAuthError('signup', problem); return; }
+  if (!studentClass) { showAuthError('signup', 'Select your class.'); return; }
+  if (school.length < 2) { showAuthError('signup', 'Enter your school name.'); return; }
   var minor = ckAgeFromDob(dob) < 18;
   if (minor) {
     if (ckValidateEmail(parentEmail)) { showAuthError('signup', "Enter your parent or guardian's email address."); return; }
     if (parentEmail.toLowerCase() === email.toLowerCase()) { showAuthError('signup', 'The parent email must be different from your own email.'); return; }
     if (parentPhone.replace(/\D/g, '').length < 10) { showAuthError('signup', "Enter your parent or guardian's 10-digit phone number."); return; }
   }
+  if (!agreed) { showAuthError('signup', 'Please read and accept the Terms & Conditions and Privacy Policy.'); return; }
 
-  setButtonLoading('signup-btn', true, 'Create Free Account');
+  setButtonLoading('signup-btn', true, 'Create Account');
   try {
-    const data = await AuthAPI.signup(name, email, password, Object.assign({ dob: dob },
+    const data = await AuthAPI.signup(name, email, password, Object.assign({ dob: dob, studentClass: studentClass, school: school, acceptedTerms: true },
       minor ? { parentName: parentName, parentEmail: parentEmail, parentPhone: parentPhone } : {}));
     localStorage.setItem('ck_token', data.token);
     localStorage.setItem('ck_user', JSON.stringify(data.user || {}));
@@ -85,7 +120,7 @@ async function signup() {
   } catch (err) {
     showAuthError('signup', err.message || 'Signup failed. Try again.');
   } finally {
-    setButtonLoading('signup-btn', false, 'Create Free Account');
+    setButtonLoading('signup-btn', false, 'Create Account');
   }
 }
 
@@ -163,6 +198,17 @@ async function loadStudentData() {
     
     if (profileName) profileName.textContent = name;
     if (profileEmail) profileEmail.textContent = email;
+    // Joined date — real account date (same as the mobile app); hidden if missing.
+    const profileJoined = document.getElementById('profile-joined');
+    if (profileJoined) {
+      const jd = new Date(student.createdAt || student.enrolledSince || '');
+      if (!isNaN(jd.getTime())) {
+        profileJoined.textContent = '🎓 Joined ' + jd.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        profileJoined.style.display = 'inline-block';
+      } else {
+        profileJoined.style.display = 'none';
+      }
+    }
     if (profileAvatar) {
       const avatarText = document.getElementById('profile-avatar-text');
       if (avatarText) avatarText.textContent = initial;
@@ -345,7 +391,11 @@ async function _applyDashboardData(data, isFromCache) {
     // Achievements count — from cached /api/achievements data
     var achCached = ckCacheGet('/api/achievements');
     var achCount = (achCached && achCached.success && achCached.achievements) ? achCached.achievements.length : 0;
+    // Prefer the full count (quiz + coding + weekly medals, same as mobile) once known.
+    if (typeof ckAchCount === 'function' && ckAchCount() != null) achCount = ckAchCount();
     if (certEl) certEl.innerHTML = String(achCount);
+    // Level & XP card + latest-badge achievements card (app/dashboard-cards.js).
+    if (typeof ckLoadDashboardCards === 'function') ckLoadDashboardCards();
     var topbarAchEl = document.getElementById('topbar-achievements-count');
     if (topbarAchEl) topbarAchEl.textContent = String(achCount);
 

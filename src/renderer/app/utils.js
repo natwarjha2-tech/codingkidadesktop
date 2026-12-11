@@ -10,6 +10,19 @@ function sanitize(str) {
   return d.innerHTML;
 }
 
+// ─── Codo "can't answer" messages ───────────────────────────────────────────
+// The server sends the student message (busy / technical problem / ...) in
+// `message`. These two cover the cases where no message arrives.
+const CODO_OFFLINE_TEXT = '\uD83D\uDCF6 Codo couldn\u2019t reach CodingKida. Please check your internet connection and ask again.';
+const CODO_DOWN_TEXT = '\uD83D\uDEE0\uFE0F CodingKida is having a technical problem right now. It\u2019s not your fault. Please try again in a few minutes. If this keeps happening, please write to CodingKida support at support@codingkida.com.';
+
+/** Safe HTML for Codo's failure bubble. serverMessage may be empty. */
+function codoFailHtml(serverMessage) {
+  let text = serverMessage;
+  if (!text) text = (navigator.onLine === false) ? CODO_OFFLINE_TEXT : CODO_DOWN_TEXT;
+  return sanitize(text).replace(/\n/g, '<br/>');
+}
+
 // ─── Anti-flicker render guard ───────────────────────────────────────────────
 // Cache-first UIs paint from cache, then repaint from a fresh API response.
 // When the fresh data is identical to what's already on screen, the second

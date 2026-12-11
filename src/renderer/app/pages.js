@@ -71,8 +71,8 @@ function _renderEnrolledList(container, enrolledCourses) {
   if (statsEl) {
     var totalCourses = enrolledCourses.length;
     var avgProgress = totalCourses > 0 ? Math.round(enrolledCourses.reduce(function(s, c) { return s + (c.progressPercent || 0); }, 0) / totalCourses) : 0;
-    statsEl.innerHTML = '<span style="font-size:0.82rem;font-weight:600;color:#c4b5fd;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:5px;">\uD83D\uDCDA ' + totalCourses + ' Course' + (totalCourses > 1 ? 's' : '') + '</span>' +
-      '<span style="font-size:0.82rem;font-weight:600;color:#fbbf24;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:5px;">\u26A1 ' + avgProgress + '% Progress</span>';
+    statsEl.innerHTML = '<span style="font-size:0.875rem;font-weight:700;color:#ddd6fe;background:rgba(139,92,246,0.1);border:1px solid rgba(167,139,250,0.25);border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:5px;">\uD83D\uDCDA ' + totalCourses + ' Course' + (totalCourses !== 1 ? 's' : '') + '</span>' +
+      '<span style="font-size:0.875rem;font-weight:700;color:#fcd34d;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:5px;">\u26A1 ' + avgProgress + '% Progress</span>';
   }
 
   // Get last watched for "last learned" info
@@ -84,7 +84,7 @@ function _renderEnrolledList(container, enrolledCourses) {
     var total = c.totalLessons || 0;
     var remaining = total - completed;
     var isComplete = percent >= 100;
-    var accentColor = isComplete ? '#22c55e' : '#a78bfa';
+    var accentColor = isComplete ? '#34d399' : '#c4b5fd';
     var diffLabel = percent >= 70 ? '\uD83D\uDFE0 Advanced' : percent >= 30 ? '\uD83D\uDFE1 Intermediate' : '\uD83D\uDFE2 Beginner';
     var diffColor = percent >= 70 ? '#fdba74' : percent >= 30 ? '#fde047' : '#6ee7b7';
 
@@ -94,21 +94,21 @@ function _renderEnrolledList(container, enrolledCourses) {
       lastLearned = lw.lessonTitle;
     }
 
-    return '<div style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(139,92,246,0.12);border-radius:22px;padding:24px 28px;display:flex;gap:20px;transition:all 0.3s ease;cursor:pointer;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-3px)\';this.style.borderColor=\'rgba(139,92,246,0.35)\';this.style.boxShadow=\'0 12px 30px rgba(139,92,246,0.12)\'" onmouseout="this.style.transform=\'translateY(0)\';this.style.borderColor=\'rgba(139,92,246,0.12)\';this.style.boxShadow=\'none\'" onclick="openCourseDetail(\'' + c.id + '\')">' +
+    return '<div style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(167,139,250,0.15);border-radius:22px;padding:24px;display:flex;gap:20px;transition:all 0.2s ease;cursor:pointer;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.borderColor=\'rgba(167,139,250,0.4)\';this.style.boxShadow=\'0 12px 30px rgba(139,92,246,0.12)\'" onmouseout="this.style.transform=\'translateY(0)\';this.style.borderColor=\'rgba(167,139,250,0.15)\';this.style.boxShadow=\'none\'" onclick="openCourseDetail(\'' + c.id + '\')">' +
       '<!-- Watermark -->' +
-      '<div style="position:absolute;top:50%;right:24px;transform:translateY(-50%);font-size:3.5rem;font-weight:900;color:rgba(139,92,246,0.04);font-family:Courier New,monospace;pointer-events:none;user-select:none;">{ }</div>' +
+      '<div style="position:absolute;top:50%;right:24px;transform:translateY(-50%);font-size:3.75rem;font-weight:900;color:rgba(167,139,250,0.05);font-family:Courier New,monospace;pointer-events:none;user-select:none;">{ }</div>' +
       '<!-- Ambient glow -->' +
       '<div style="position:absolute;top:-30%;left:-5%;width:140px;height:140px;background:radial-gradient(circle,rgba(139,92,246,0.1),transparent 70%);pointer-events:none;"></div>' +
       '<!-- Course icon -->' +
-      '<div style="width:64px;min-width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(99,102,241,0.1));border:1px solid rgba(139,92,246,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.2),0 0 8px rgba(139,92,246,0.1);align-self:flex-start;margin-top:2px;">' +
-      '<span style="font-size:1.4rem;font-weight:800;color:#c4b5fd;font-family:Courier New,monospace;">' + sanitize(c.title.charAt(0)) + '</span>' +
+      '<div style="width:64px;min-width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(99,102,241,0.1));border:1px solid rgba(167,139,250,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1);align-self:flex-start;margin-top:2px;">' +
+      '<span style="font-size:1.5rem;font-weight:800;color:#ddd6fe;font-family:Courier New,monospace;">' + sanitize(c.title.charAt(0)) + '</span>' +
       '</div>' +
       '<!-- Details -->' +
       '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">' +
       '<!-- Title + difficulty -->' +
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
       '<h4 style="color:#fff;font-weight:800;font-size:1.05rem;margin:0;">' + sanitize(c.title) + '</h4>' +
-      '<span style="font-size:0.62rem;font-weight:700;color:' + diffColor + ';background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:2px 8px;">' + diffLabel + '</span>' +
+      '<span style="font-size:0.625rem;font-weight:700;color:' + diffColor + ';background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:9999px;padding:2px 8px;">' + diffLabel + '</span>' +
       '</div>' +
       '<!-- Lessons count -->' +
       '<div style="font-size:0.8rem;color:#94a3b8;display:flex;align-items:center;gap:4px;">\u26A1 ' + completed + ' of ' + total + ' lessons completed</div>' +
@@ -116,14 +116,14 @@ function _renderEnrolledList(container, enrolledCourses) {
       (remaining > 0 && !isComplete ? '<div style="font-size:0.75rem;color:#64748b;display:flex;align-items:center;gap:5px;">\u25B6 Next: <span style="color:#f0abfc;font-weight:500;">' + remaining + ' lesson' + (remaining > 1 ? 's' : '') + ' remaining</span></div>' : '') +
       '<!-- Progress bar -->' +
       '<div style="display:flex;align-items:center;gap:10px;margin-top:4px;">' +
-      '<div style="flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;position:relative;">' +
-      '<div class="enrolled-progress-fill" style="width:' + percent + '%;height:100%;border-radius:10px;background:linear-gradient(90deg,#6366f1,#8b5cf6,#a855f7);box-shadow:0 0 8px rgba(139,92,246,0.4);animation:progressFillIn 1.2s ease-out;position:relative;overflow:hidden;"></div>' +
+      '<div style="flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:9999px;overflow:hidden;position:relative;">' +
+      '<div class="enrolled-progress-fill" style="width:' + percent + '%;height:100%;border-radius:9999px;background:linear-gradient(90deg,#6366f1,#a855f7);animation:progressFillIn 1.2s ease-out;position:relative;overflow:hidden;"></div>' +
       '</div>' +
-      '<span style="font-size:0.82rem;font-weight:800;color:' + accentColor + ';min-width:38px;text-align:right;">' + percent + '%</span>' +
+      '<span style="font-size:0.82rem;font-weight:700;color:' + accentColor + ';min-width:38px;text-align:right;">' + percent + '%</span>' +
       '</div>' +
       '<!-- Resume -->' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">' +
-      (isComplete ? '<span style="font-size:0.75rem;color:#22c55e;font-weight:600;">\u2705 Course Complete!</span>' : '<span style="font-size:0.72rem;color:#64748b;">\u23F1 ' + _fmtRemainingTime(_courseRemainingSecs(c)) + '</span>') +
+      (isComplete ? '<span style="font-size:0.75rem;color:#34d399;font-weight:600;">\u2705 Course Complete!</span>' : '<span style="font-size:0.72rem;color:#64748b;">\u23F1 ' + _fmtRemainingTime(_courseRemainingSecs(c)) + '</span>') +
       '<span style="font-size:0.78rem;font-weight:700;color:#a78bfa;display:flex;align-items:center;gap:5px;">' + (isComplete ? 'Review Course' : 'Resume') + ' \u2192</span>' +
       '</div>' +
       '</div>' +
@@ -179,7 +179,7 @@ function _renderCompletedVideosList(container, enrolledCourses, totalCompleted) 
   if (statsEl) {
     var enrolledCompleted = enrolledCourses.reduce(function(s, c) { return s + (c.completedLessons || 0); }, 0);
     var enrolledTotal = enrolledCourses.reduce(function(s, c) { return s + (c.totalLessons || 0); }, 0);
-    statsEl.innerHTML = '<span style="font-size:0.82rem;font-weight:600;color:#6ee7b7;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:5px;">\u2705 ' + enrolledCompleted + ' Lesson' + (enrolledCompleted !== 1 ? 's' : '') + ' Completed</span>';
+    statsEl.innerHTML = '<span style="font-size:0.875rem;font-weight:700;color:#6ee7b7;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:5px;">\u2705 ' + enrolledCompleted + ' Lesson' + (enrolledCompleted !== 1 ? 's' : '') + ' Completed</span>';
   }
 
   var enrolledWithProgress = enrolledCourses.filter(function(c) { return c.completedLessons > 0; });
@@ -203,7 +203,7 @@ function _renderCompletedVideosList(container, enrolledCourses, totalCompleted) 
     var total = c.totalLessons || 0;
     var isComplete = percent >= 100;
     var statusLabel = isComplete ? '\u2705 Completed' : '\uD83D\uDFE2 In Progress';
-    var statusColor = isComplete ? '#22c55e' : '#6ee7b7';
+    var statusColor = '#6ee7b7';
     var motivational = '';
     if (isComplete) motivational = '\uD83C\uDFC6 Course mastered!';
     else if (percent >= 75) motivational = '\uD83D\uDD25 You\'re almost there!';
@@ -211,8 +211,8 @@ function _renderCompletedVideosList(container, enrolledCourses, totalCompleted) 
     else motivational = '\uD83D\uDE80 Good start, keep going!';
 
     // SVG completion ring
-    var ringSize = 56;
-    var strokeWidth = 5;
+    var ringSize = 64;
+    var strokeWidth = 6;
     var radius = (ringSize - strokeWidth) / 2;
     var circumference = 2 * Math.PI * radius;
     var dashOffset = circumference - (percent / 100) * circumference;
@@ -220,12 +220,12 @@ function _renderCompletedVideosList(container, enrolledCourses, totalCompleted) 
     var ringSvg = '<svg width="' + ringSize + '" height="' + ringSize + '" style="flex-shrink:0;">' +
       '<circle cx="' + (ringSize/2) + '" cy="' + (ringSize/2) + '" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="' + strokeWidth + '"/>' +
       '<circle class="progress-ring-circle" cx="' + (ringSize/2) + '" cy="' + (ringSize/2) + '" r="' + radius + '" fill="none" stroke="' + ringColor + '" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-dasharray="' + circumference + '" stroke-dashoffset="' + dashOffset + '" transform="rotate(-90 ' + (ringSize/2) + ' ' + (ringSize/2) + ')" style="animation:ringDraw 1.5s ease-out forwards;"/>' +
-      '<text x="50%" y="50%" text-anchor="middle" dy="0.35em" style="font-size:0.7rem;font-weight:800;fill:#fff;">' + percent + '%</text>' +
+      '<text x="50%" y="50%" text-anchor="middle" dy="0.35em" style="font-size:0.75rem;font-weight:800;fill:#fff;">' + percent + '%</text>' +
       '</svg>';
 
-    return '<div data-cv-card="' + c.id + '" style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(16,185,129,0.12);border-radius:22px;padding:24px 28px;display:flex;gap:20px;transition:all 0.3s ease;cursor:pointer;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-3px)\';this.style.borderColor=\'rgba(16,185,129,0.35)\';this.style.boxShadow=\'0 12px 30px rgba(16,185,129,0.1)\'" onmouseout="this.style.transform=\'translateY(0)\';this.style.borderColor=\'rgba(16,185,129,0.12)\';this.style.boxShadow=\'none\'">' +
+    return '<div data-cv-card="' + c.id + '" style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(52,211,153,0.15);border-radius:22px;padding:24px;display:flex;gap:20px;transition:all 0.2s ease;cursor:pointer;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.borderColor=\'rgba(52,211,153,0.4)\';this.style.boxShadow=\'0 12px 30px rgba(16,185,129,0.1)\'" onmouseout="this.style.transform=\'translateY(0)\';this.style.borderColor=\'rgba(52,211,153,0.15)\';this.style.boxShadow=\'none\'">' +
       '<!-- Watermark -->' +
-      '<div style="position:absolute;top:50%;right:24px;transform:translateY(-50%);font-size:3rem;font-weight:900;color:rgba(16,185,129,0.04);font-family:Courier New,monospace;pointer-events:none;user-select:none;">\u2713</div>' +
+      '<div style="position:absolute;top:24px;right:48px;font-size:3rem;line-height:1;font-weight:900;color:rgba(52,211,153,0.05);font-family:Courier New,monospace;pointer-events:none;user-select:none;">\u2713</div>' +
       '<!-- Ambient glow -->' +
       '<div style="position:absolute;top:-30%;left:-5%;width:120px;height:120px;background:radial-gradient(circle,rgba(16,185,129,0.08),transparent 70%);pointer-events:none;"></div>' +
       '<!-- Completion ring -->' +
@@ -235,23 +235,23 @@ function _renderCompletedVideosList(container, enrolledCourses, totalCompleted) 
       '<!-- Title + status -->' +
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
       '<h4 style="color:#fff;font-weight:800;font-size:1.05rem;margin:0;">' + sanitize(c.title) + '</h4>' +
-      '<span style="font-size:0.62rem;font-weight:700;color:' + statusColor + ';background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:2px 8px;">' + statusLabel + '</span>' +
+      '<span style="font-size:0.625rem;font-weight:700;color:' + statusColor + ';background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);border-radius:9999px;padding:2px 8px;">' + statusLabel + '</span>' +
       '</div>' +
       '<!-- Lessons count -->' +
       '<div style="font-size:0.8rem;color:#94a3b8;">' + completed + ' of ' + total + ' lessons completed</div>' +
       '<!-- Progress bar -->' +
-      '<div style="width:100%;height:5px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;position:relative;">' +
-      '<div class="enrolled-progress-fill" style="width:' + percent + '%;height:100%;border-radius:10px;background:linear-gradient(90deg,#10b981,#22c55e);box-shadow:0 0 6px rgba(16,185,129,0.4);animation:progressFillIn 1.2s ease-out;position:relative;overflow:hidden;"></div>' +
+      '<div style="width:100%;height:5px;background:rgba(255,255,255,0.06);border-radius:9999px;overflow:hidden;position:relative;">' +
+      '<div class="enrolled-progress-fill" style="width:' + percent + '%;height:100%;border-radius:9999px;background:linear-gradient(90deg,#10b981,#22c55e);animation:progressFillIn 1.2s ease-out;position:relative;overflow:hidden;"></div>' +
       '</div>' +
       '<!-- Motivational + CTA -->' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">' +
       '<span style="font-size:0.78rem;color:#6ee7b7;font-weight:500;">' + motivational + '</span>' +
-      '<span style="font-size:0.78rem;font-weight:700;color:#22c55e;display:flex;align-items:center;gap:5px;cursor:pointer;" onclick="event.stopPropagation();openCourseDetail(\'' + c.id + '\')">Watch Again \u25B6</span>' +
+      '<span style="font-size:0.78rem;font-weight:700;color:#34d399;display:flex;align-items:center;gap:5px;cursor:pointer;" onclick="event.stopPropagation();openCourseDetail(\'' + c.id + '\')">Watch Again \u25B6</span>' +
       '</div>' +
       '<!-- Completed-lessons dropdown (lazy-loaded on expand) -->' +
-      '<div id="cv-dd-' + c.id + '" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);"></div>' +
+      '<div id="cv-dd-' + c.id + '" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);"></div>' +
       '</div>' +
-      '<i class="fas fa-chevron-down cv-chevron-' + c.id + '" style="color:#64748b;font-size:0.8rem;align-self:center;transition:transform 0.25s ease;"></i>' +
+      '<i class="fas fa-chevron-down cv-chevron-' + c.id + '" style="color:#64748b;font-size:1rem;align-self:center;transition:transform 0.25s ease;"></i>' +
       '</div>';
   }).join('');
 
@@ -307,15 +307,15 @@ function _renderCompletedDropdown(dd, course) {
     var rows = doneLessons.map(function (l) {
       var _s = (typeof _parseLessonDuration === 'function') ? _parseLessonDuration(l.duration) : 0;
       var _d = _s > 0 ? formatDuration(_s) : '';
-      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,255,255,0.02);border-radius:8px;margin-bottom:4px;">' +
-        '<span style="color:#22c55e;font-size:0.8rem;">\u2705</span>' +
+      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:4px;">' +
+        '<span style="font-size:0.875rem;">\u2705</span>' +
         '<span style="flex:1;min-width:0;color:#fff;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(l.title) + (_d ? ' <span style="color:#64748b;font-size:0.7rem;">\u00b7 ' + _d + '</span>' : '') + '</span>' +
-        '<span style="font-size:0.6rem;font-weight:700;color:#22c55e;background:rgba(34,197,94,0.12);border-radius:6px;padding:2px 6px;">Completed</span>' +
+        '<span style="font-size:0.625rem;font-weight:700;color:#34d399;background:rgba(52,211,153,0.1);border-radius:6px;padding:2px 6px;">Completed</span>' +
         '</div>';
     }).join('');
-    return '<div style="margin-bottom:10px;">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
-      '<span style="font-size:0.72rem;font-weight:700;color:#c4b5fd;text-transform:uppercase;letter-spacing:0.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(mod.title) + '</span>' +
+    return '<div style="margin-bottom:12px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+      '<span style="font-size:0.72rem;font-weight:700;color:#c4b5fd;text-transform:uppercase;letter-spacing:0.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(mod.title) + '</span>' +
       '<span style="font-size:0.68rem;color:#64748b;font-weight:600;">' + doneLessons.length + '/' + (mod.lessons || []).length + '</span>' +
       '</div>' + rows + '</div>';
   }).filter(Boolean).join('');
@@ -387,17 +387,19 @@ async function _fetchAllStreakData(token) {
  */
 function _renderStreakHistory(container, allStreaks) {
   if (!allStreaks || allStreaks.length === 0) {
-    container.innerHTML = '<div style="text-align:center;padding:40px"><i class="fas fa-fire" style="font-size:2rem;color:var(--muted);margin-bottom:12px;display:block"></i><p style="color:var(--muted)">No weekly challenges created yet. Complete lessons to unlock!</p></div>';
+    // Website EmptyState (ui.tsx)
+    container.innerHTML = '<div class="pl-empty"><div class="pl-empty-ic">\uD83D\uDD25</div><div class="pl-empty-title">No weekly challenges created yet.</div><div class="pl-empty-text">Complete lessons to unlock!</div></div>';
     return;
   }
+  // Website streak row: emerald-400 (pass) / amber-400 (pending), tile 40px rounded-lg, pill px12 py4 text-xs.
   container.innerHTML = allStreaks.map(function(s) {
-    return '<div style="background:rgba(255,255,255,0.03);border:1px solid ' + (s.completed ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.2)') + ';border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px">' +
-      '<div style="width:40px;height:40px;border-radius:10px;background:' + (s.completed ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas ' + (s.completed ? 'fa-check' : 'fa-fire') + '" style="color:' + (s.completed ? '#22c55e' : '#f59e0b') + '"></i></div>' +
-      '<div style="flex:1">' +
-      '<p style="color:#fff;font-weight:600;font-size:0.9rem;margin:0">Week ' + s.weekNumber + ': ' + sanitize(s.title) + '</p>' +
-      '<p style="color:var(--muted);font-size:0.75rem;margin:2px 0 0">' + sanitize(s.courseTitle) + '</p>' +
+    return '<div style="background:rgba(255,255,255,0.03);border:1px solid ' + (s.completed ? 'rgba(52,211,153,0.3)' : 'rgba(251,191,36,0.2)') + ';border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px">' +
+      '<div style="width:40px;height:40px;border-radius:8px;background:' + (s.completed ? 'rgba(52,211,153,0.15)' : 'rgba(251,191,36,0.15)') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;line-height:24px">' + (s.completed ? '\u2705' : '\uD83D\uDD25') + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+      '<div style="color:#fff;font-weight:600;font-size:16px;line-height:24px">Week ' + s.weekNumber + ': ' + sanitize(s.title) + '</div>' +
+      '<div style="color:#64748b;font-size:12px;line-height:16px">' + sanitize(s.courseTitle) + '</div>' +
       '</div>' +
-      '<span style="font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:20px;background:' + (s.completed ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)') + ';color:' + (s.completed ? '#22c55e' : '#f59e0b') + '">' + (s.completed ? '✅ PASS' : '⏳ Pending') + '</span>' +
+      '<span style="font-size:12px;line-height:16px;font-weight:700;padding:4px 12px;border-radius:9999px;background:' + (s.completed ? 'rgba(52,211,153,0.15)' : 'rgba(251,191,36,0.15)') + ';color:' + (s.completed ? '#34d399' : '#fbbf24') + '">' + (s.completed ? '✅ PASS' : '⏳ Pending') + '</span>' +
       '</div>';
   }).join('');
 }
@@ -613,16 +615,16 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
 
   // Summary cards
   const summaryCards = [
-    { icon: 'fa-book-open',     color: '#8B5CF6', label: 'Courses Enrolled',  value: totalEnrolled,             sub: 'total' },
-    { icon: 'fa-check-circle',  color: '#22C55E', label: 'Lessons Completed', value: totalCompleted,            sub: 'all time' },
-    { icon: 'fa-clock',         color: '#F59E0B', label: 'Today',             value: _spFmtTime(att.todayMins), sub: (att.todayMins > 0 ? 'learning time' : 'no activity yet') },
-    { icon: 'fa-calendar-week', color: '#EC4899', label: 'This Week',         value: _spFmtTime(att.weekMins),  sub: _weekActiveDays + ' active days / 7' },
+    { icon: '\uD83D\uDCDA', color: '#8B5CF6', label: 'Courses Enrolled',  value: totalEnrolled,             sub: 'total' },
+    { icon: '\u2705',       color: '#22C55E', label: 'Lessons Completed', value: totalCompleted,            sub: 'all time' },
+    { icon: '\u23F1',       color: '#F59E0B', label: 'Today',             value: _spFmtTime(att.todayMins), sub: (att.todayMins > 0 ? 'learning time' : 'no activity yet') },
+    { icon: '\uD83D\uDCC5', color: '#EC4899', label: 'This Week',         value: _spFmtTime(att.weekMins),  sub: _weekActiveDays + ' active days / 7' },
   ];
   document.getElementById('pr-summary-cards').innerHTML = summaryCards.map(function(c) {
-    return '<div class="pr-kpi" style="--kpi:' + c.color + ';" onmouseover="this.style.borderColor=\'' + c.color + '45\'" onmouseout="this.style.borderColor=\'\'">' +
-      '<div class="pr-kpi-glow" style="background:radial-gradient(circle,' + c.color + '12,transparent 70%);"></div>' +
-      '<div class="pr-kpi-ic" style="background:' + c.color + '18;border-color:' + c.color + '30;box-shadow:0 0 10px ' + c.color + '14;">' +
-      '<i class="fas ' + c.icon + '" style="color:' + c.color + ';"></i></div>' +
+    // Website KpiCard: border = colour @ 25% (hex 40), icon tile = colour @ 12% (hex 1f).
+    return '<div class="pr-kpi" style="--kpi:' + c.color + ';border-color:' + c.color + '40;">' +
+      '<div class="pr-kpi-glow"></div>' +
+      '<div class="pr-kpi-ic" style="background:' + c.color + '1f;">' + c.icon + '</div>' +
       '<div class="pr-kpi-body">' +
       '<div class="pr-kpi-value">' + c.value + '</div>' +
       '<div class="pr-kpi-label">' + c.label + '</div>' +
@@ -696,14 +698,18 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
     }
 
     // Shared pieces.
-    var weekdayHtml = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;text-align:center;">';
-    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(d) { weekdayHtml += '<span style="font-size:0.6rem;font-weight:600;color:#64748b;">' + d + '</span>'; });
+    // Website calendar: M T W T F S S header (10px bold #64748b, gap 4px).
+    var weekdayHtml = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;">';
+    ['M','T','W','T','F','S','S'].forEach(function(d) { weekdayHtml += '<div style="font-size:10px;line-height:16px;font-weight:700;color:#64748b;">' + d + '</div>'; });
     weekdayHtml += '</div>';
-    var legendHtml = '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;font-size:0.62rem;color:#64748B;">' +
-      '<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:rgba(15,15,30,0.6);border:1px solid rgba(100,116,139,0.15);"></span> Inactive</span>' +
-      '<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:rgba(88,28,135,0.5);"></span> Started</span>' +
-      '<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#6D28D9,#7C3AED);"></span> Focused</span>' +
-      '<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#A855F7,#EC4899);box-shadow:0 0 6px rgba(236,72,153,0.4);"></span> On Fire</span>' +
+    // Website legend: 14px rounded-[4px] swatches, 10px #94a3b8 labels, gap 10px, + "Tap a day" hint on the right.
+    var legendHtml = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:10px;line-height:16px;color:#94a3b8;">' +
+      '<span style="display:flex;flex-wrap:wrap;gap:10px;">' +
+      '<span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);"></span>Inactive</span>' +
+      '<span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:4px;background:rgba(124,58,237,0.35);"></span>Started</span>' +
+      '<span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:4px;background:#7C3AED;"></span>Focused</span>' +
+      '<span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:4px;background:#A855F7;"></span>On Fire</span>' +
+      '</span><span style="color:#64748b;">Tap a day \uD83D\uDC46</span>' +
       '</div>';
 
     // Render the day grid for ONE month (no month label — the nav header shows
@@ -724,7 +730,7 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
       var firstDow = new Date(y, m, 1).getDay();
       var startPad = firstDow === 0 ? 6 : firstDow - 1;
       var cellsHtml = '';
-      for (var pi = 0; pi < startPad; pi++) cellsHtml += '<div style="width:44px;height:44px;"></div>';
+      for (var pi = 0; pi < startPad; pi++) cellsHtml += '<div></div>';
 
       for (var dnum = 1; dnum <= daysInMonth; dnum++) {
         var rec = attByYmd[y + ':' + (m + 1) + ':' + dnum];
@@ -735,24 +741,27 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
         var _dayKey = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dnum).padStart(2, '0');
 
         if (isFuture) {
-          cellsHtml += '<div title="Plan your coding!" onclick="showDayDetail(\'' + _dayKey + '\',\'future\')" style="cursor:pointer;width:44px;height:44px;border-radius:8px;background:rgba(15,15,30,0.6);border:1px dashed rgba(139,92,246,0.15);display:flex;align-items:center;justify-content:center;font-size:0.68rem;color:rgba(100,116,139,0.5);font-weight:500;transition:all 0.18s;margin:0 auto;" onmouseover="this.style.borderColor=\'rgba(139,92,246,0.35)\';this.style.color=\'rgba(139,92,246,0.6)\'" onmouseout="this.style.borderColor=\'rgba(139,92,246,0.15)\';this.style.color=\'rgba(100,116,139,0.5)\'">' + dnum + '</div>';
+          cellsHtml += '<div title="Plan your coding!" onclick="showDayDetail(\'' + _dayKey + '\',\'future\')" style="cursor:pointer;height:36px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px dashed rgba(167,139,250,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;color:#64748b;font-weight:400;transition:all 0.15s;box-sizing:border-box;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'">' + dnum + '</div>';
           continue;
         }
 
         var displayMins = Math.min(mins, 1440);
         var intensity = mins === 0 ? 0 : mins < 15 ? 0.3 : mins < 30 ? 0.6 : 1;
         var bg, borderColor, textColor, shadow;
-        if (!active) { bg = 'rgba(255,255,255,0.03)'; borderColor = 'rgba(255,255,255,0.07)'; textColor = '#94A3B8'; shadow = 'none'; }
-        else if (intensity <= 0.3) { bg = 'rgba(124,58,237,0.25)'; borderColor = 'rgba(124,58,237,0.3)'; textColor = '#C4B5FD'; shadow = 'none'; }
-        else if (intensity <= 0.6) { bg = 'linear-gradient(135deg,#7C3AED,#A855F7)'; borderColor = 'rgba(168,85,247,0.4)'; textColor = '#fff'; shadow = '0 0 8px rgba(168,85,247,0.2)'; }
-        else { bg = 'linear-gradient(135deg,#A855F7,#EC4899)'; borderColor = 'rgba(236,72,153,0.4)'; textColor = '#fff'; shadow = '0 0 12px rgba(236,72,153,0.4)'; }
-        if (isToday) { borderColor = '#A78BFA'; shadow = (shadow === 'none' ? '' : shadow + ',') + '0 0 0 2px rgba(167,139,250,0.4)'; if (!active) { bg = 'rgba(139,92,246,0.1)'; textColor = '#A78BFA'; } }
+        // Website calendar cell colours (report/page.tsx): inactive / started / focused / on fire.
+        if (!active) { bg = 'rgba(255,255,255,0.04)'; borderColor = 'rgba(255,255,255,0.1)'; textColor = '#94A3B8'; shadow = 'none'; }
+        else if (intensity <= 0.3) { bg = 'rgba(124,58,237,0.20)'; borderColor = 'rgba(124,58,237,0.35)'; textColor = '#C4B5FD'; shadow = 'none'; }
+        else if (intensity <= 0.6) { bg = '#7C3AED'; borderColor = 'rgba(168,85,247,0.5)'; textColor = '#fff'; shadow = 'none'; }
+        else { bg = '#A855F7'; borderColor = 'rgba(236,72,153,0.5)'; textColor = '#fff'; shadow = 'none'; }
+        // Today: 2px #A78BFA border + #A78BFA extra-bold text (keeps the intensity background).
+        var todayBorderW = '1px';
+        if (isToday) { borderColor = '#A78BFA'; todayBorderW = '2px'; textColor = '#A78BFA'; }
 
         var titleTxt = monthNamesShort[m] + ' ' + dnum + ', ' + y + (displayMins > 0 ? ' \u00b7 ' + _fmtMins(displayMins) : (isToday ? ' \u00b7 Today' : ''));
-        cellsHtml += '<div title="' + titleTxt + '" onclick="showDayDetail(\'' + _dayKey + '\')" style="cursor:pointer;width:44px;height:44px;border-radius:8px;background:' + bg + ';border:1px solid ' + borderColor + ';display:flex;align-items:center;justify-content:center;font-size:0.68rem;color:' + textColor + ';font-weight:' + (isToday || active ? '700' : '500') + ';box-shadow:' + shadow + ';transition:all 0.18s ease;margin:0 auto;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'">' + dnum + '</div>';
+        cellsHtml += '<div title="' + titleTxt + '" onclick="showDayDetail(\'' + _dayKey + '\')" style="cursor:pointer;height:36px;box-sizing:border-box;border-radius:8px;background:' + bg + ';border:' + todayBorderW + ' solid ' + borderColor + ';display:flex;align-items:center;justify-content:center;font-size:12px;color:' + textColor + ';font-weight:' + (isToday ? '800' : (active ? '700' : '400')) + ';box-shadow:' + shadow + ';transition:all 0.15s ease;" onmouseover="this.style.transform=\'scale(1.1)\';this.style.boxShadow=\'0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)\'" onmouseout="this.style.transform=\'scale(1)\';this.style.boxShadow=\'none\'">' + dnum + '</div>';
       }
 
-      return { html: '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;place-items:center;">' + cellsHtml + '</div>', activeDays: monthActiveDays };
+      return { html: '<div style="margin-top:4px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">' + cellsHtml + '</div>', activeDays: monthActiveDays };
     }
 
     // ── Single-month navigable view (Teams / Google Calendar style) ──────────
@@ -779,27 +788,28 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
 
       var atOldest = abs <= minAbs;
       var atNewest = abs >= curAbs;
-      var prevStyle = 'width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all 0.15s;';
+      // Website month switcher: 28px rounded-lg buttons (border white/10, bg white/5, hover violet-500/20, disabled 30%).
+      var prevStyle = 'width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;padding:0;transition:background 0.15s;';
       var prevBtn = '<button ' + (atOldest ? 'disabled' : 'onclick="prAttCalNav(-1)"') +
-        ' style="' + prevStyle + 'background:' + (atOldest ? 'rgba(255,255,255,0.02)' : 'rgba(124,58,237,0.15)') +
-        ';color:' + (atOldest ? 'rgba(100,116,139,0.35)' : '#C4B5FD') + ';cursor:' + (atOldest ? 'default' : 'pointer') + ';">\u2039</button>';
+        ' style="' + prevStyle + 'opacity:' + (atOldest ? '0.3' : '1') + ';cursor:' + (atOldest ? 'default' : 'pointer') + ';"' +
+        (atOldest ? '' : ' onmouseover="this.style.background=\'rgba(139,92,246,0.2)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.05)\'"') + '>\u2039</button>';
       var nextBtn = '<button ' + (atNewest ? 'disabled' : 'onclick="prAttCalNav(1)"') +
-        ' style="' + prevStyle + 'background:' + (atNewest ? 'rgba(255,255,255,0.02)' : 'rgba(124,58,237,0.15)') +
-        ';color:' + (atNewest ? 'rgba(100,116,139,0.35)' : '#C4B5FD') + ';cursor:' + (atNewest ? 'default' : 'pointer') + ';">\u203a</button>';
+        ' style="' + prevStyle + 'opacity:' + (atNewest ? '0.3' : '1') + ';cursor:' + (atNewest ? 'default' : 'pointer') + ';"' +
+        (atNewest ? '' : ' onmouseover="this.style.background=\'rgba(139,92,246,0.2)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.05)\'"') + '>\u203a</button>';
 
-      var header = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
+      // Website: title on the left, month switcher on the right (one row).
+      var header = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">' +
+        '<div class="pr-card-h">\uD83D\uDDD3 Your Coding Journey</div>' +
+        '<div style="display:flex;align-items:center;gap:4px;">' +
         prevBtn +
-        '<div style="text-align:center;">' +
-          '<div style="font-size:0.9rem;font-weight:700;color:#E9D5FF;letter-spacing:0.3px;">' + monthNames[vm] + ' ' + vy + '</div>' +
-          '<div style="font-size:0.62rem;font-weight:500;color:#64748b;margin-top:2px;">' + grid.activeDays + ' active day' + (grid.activeDays === 1 ? '' : 's') + '</div>' +
+        '<div style="min-width:118px;text-align:center;line-height:1.25;">' +
+          '<div style="font-size:14px;font-weight:800;color:#fff;">' + monthNames[vm] + ' ' + vy + '</div>' +
+          '<div style="font-size:10px;font-weight:600;color:#c4b5fd;">' + grid.activeDays + ' active day' + (grid.activeDays === 1 ? '' : 's') + '</div>' +
         '</div>' +
         nextBtn +
-      '</div>';
+      '</div></div>';
 
-      attCal.innerHTML =
-        '<div style="background:rgba(19,21,40,0.5);padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.04);">' +
-          header + weekdayHtml + grid.html +
-        '</div>' + legendHtml;
+      attCal.innerHTML = header + weekdayHtml + grid.html + legendHtml;
     }
 
     // Global nav handler used by the ‹ › buttons. Clamps to [minAbs, curAbs].
@@ -868,46 +878,60 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
     else missionText = remaining + ' more days to beat your best!';
     var missionSub = thisWeekDays >= nextGoal ? 'Keep your streak alive!' : 'Beat your best week!';
 
+    // ── This Week card (website): Mon→Sun bars from the same per-day minutes as the calendar ──
+    var weekBarsEl = document.getElementById('pr-week-bars');
+    var weekBadgeEl = document.getElementById('pr-week-badge');
+    if (weekBarsEl) {
+      var _byYmd = (typeof attByYmd === 'object' && attByYmd) ? attByYmd : {};
+      var _now = new Date(); _now.setHours(0, 0, 0, 0);
+      var _mon = new Date(_now); _mon.setDate(_now.getDate() - mondayOffset);
+      var _labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      var _week = _labels.map(function (label, i) {
+        var d = new Date(_mon); d.setDate(_mon.getDate() + i);
+        var rec = _byYmd[d.getFullYear() + ':' + (d.getMonth() + 1) + ':' + d.getDate()];
+        var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        return { label: label, key: key, mins: rec ? (rec.mins || 0) : 0, today: d.getTime() === _now.getTime(), future: d > _now };
+      });
+      var _max = Math.max.apply(null, [30].concat(_week.map(function (w) { return w.mins; })));
+      weekBarsEl.innerHTML = _week.map(function (w) {
+        var h = w.mins ? Math.max(10, Math.round((w.mins / _max) * 100)) : 4;
+        var col = w.future ? 'rgba(255,255,255,0.06)'
+          : w.mins >= 30 ? 'linear-gradient(to top,#d946ef,#a78bfa)'
+          : w.mins >= 15 ? '#8b5cf6'
+          : w.mins > 0 ? 'rgba(139,92,246,0.5)' : 'rgba(255,255,255,0.1)';
+        var tip = w.label + ': ' + (w.mins ? _fmtMins(w.mins) : 'no coding');
+        return '<button class="pr-week-bar" title="' + tip + '" onclick="showDayDetail(\'' + w.key + '\'' + (w.future ? ',\'future\'' : '') + ')">' +
+          '<span class="pr-week-bar-val">' + (w.mins ? _fmtMins(w.mins) : '') + '</span>' +
+          '<span class="pr-week-bar-fill" style="height:' + h + '%;background:' + col + ';"></span>' +
+          '<span class="pr-week-bar-lbl" style="color:' + (w.today ? '#c4b5fd' : '#64748b') + ';">' + w.label + '</span>' +
+          '</button>';
+      }).join('');
+      if (weekBadgeEl) weekBadgeEl.textContent = _spFmtTime(att.weekMins) + ' \u00b7 ' + _weekActiveDays + '/7 days';
+    }
+
+    // Website motivation box: one icon + title + text.
     motivArea.innerHTML =
-      // Left: Motivational message + weekly progress
-      '<div style="background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.1);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;flex:1;">' +
-      '<div style="display:flex;align-items:flex-start;gap:12px;">' +
-      '<span style="font-size:1.5rem;flex-shrink:0;">' + motIcon + '</span>' +
-      '<div>' +
-      '<div style="font-size:0.9rem;font-weight:700;color:#fff;margin-bottom:3px;">' + motTitle + '</div>' +
-      '<div style="font-size:0.78rem;color:rgba(255,255,255,0.55);line-height:1.5;">' + motText + '</div>' +
-      '</div></div>' +
-      '<div style="background:rgba(139,92,246,0.06);border-radius:10px;padding:10px 12px;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-      '<span style="font-size:0.65rem;color:#94a3b8;font-weight:600;">This Week</span>' +
-      '<span style="font-size:0.65rem;color:#c4b5fd;font-weight:700;">' + thisWeekDays + ' / 7 days</span></div>' +
-      '<div style="height:5px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;">' +
-      '<div style="width:' + Math.round((thisWeekDays / 7) * 100) + '%;height:100%;border-radius:10px;background:linear-gradient(90deg,#7C3AED,#A855F7);box-shadow:0 0 6px rgba(139,92,246,0.3);"></div></div>' +
-      '</div></div>' +
-      // Right: Next Mission
-      '<div style="background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.1);border-radius:14px;padding:16px 18px;min-width:200px;">' +
-      '<div style="font-size:0.68rem;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;display:flex;align-items:center;gap:5px;">\uD83C\uDFAF Next Coding Mission</div>' +
-      '<div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-bottom:8px;">' + missionSub + '</div>' +
-      '<div style="font-size:0.88rem;font-weight:700;color:rgba(255,255,255,0.85);margin-bottom:10px;">' + missionText + '</div>' +
-      '<div style="height:7px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;margin-bottom:5px;">' +
-      '<div style="width:' + missionProgress + '%;height:100%;border-radius:10px;background:linear-gradient(90deg,#fbbf24,#f59e0b);box-shadow:0 0 6px rgba(251,191,36,0.3);transition:width 0.5s ease;"></div></div>' +
-      '<div style="font-size:0.7rem;color:rgba(255,255,255,0.35);">' + thisWeekDays + ' / ' + nextGoal + ' days this week</div>' +
-      '</div>';
+      '<div style="margin-top:12px;display:flex;align-items:flex-start;gap:10px;border-radius:12px;background:rgba(255,255,255,0.04);padding:12px;">' +
+      '<span style="font-size:24px;line-height:1;">' + motIcon + '</span>' +
+      '<div style="min-width:0;"><div style="font-size:14px;font-weight:800;color:#fff;">' + motTitle + '</div>' +
+      '<div style="font-size:12px;color:#cbd5e1;">' + motText + '</div></div></div>';
   }
 
   // Course progress
   document.getElementById('pr-course-progress').innerHTML = enrolledCourses.length > 0
     ? enrolledCourses.map(function(c) {
         var pct = c.progressPercent || 0;
-        return '<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(139,92,246,0.08);border-radius:12px;padding:14px 16px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<span style="font-size:0.88rem;color:#fff;font-weight:700;">' + sanitize(c.title) + '</span>' +
-          '<span style="font-size:0.85rem;font-weight:800;color:' + (pct === 100 ? '#22c55e' : '#a78bfa') + ';">' + pct + '%</span>' +
+        // Website course row: bar colour = emerald (100%) / amber (>=50%) / violet; % in violet-300.
+        var _barCol = pct >= 100 ? '#10b981' : pct >= 50 ? '#fbbf24' : '#8b5cf6';
+        return '<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;">' +
+          '<span style="font-size:14px;color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(c.title) + '</span>' +
+          '<span style="font-size:14px;font-weight:700;color:#c4b5fd;">' + pct + '%</span>' +
           '</div>' +
-          '<div style="height:6px;background:rgba(255,255,255,0.06);border-radius:50px;overflow:hidden;margin-bottom:6px;">' +
-          '<div class="enrolled-progress-fill" style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#6c47ff,#a855f7,#ec4899);border-radius:50px;box-shadow:0 0 6px rgba(139,92,246,0.4);animation:progressFillIn 1s ease-out;position:relative;overflow:hidden;"></div>' +
+          '<div style="height:8px;background:rgba(255,255,255,0.1);border-radius:9999px;overflow:hidden;">' +
+          '<div class="enrolled-progress-fill" style="width:' + pct + '%;height:100%;background:' + _barCol + ';border-radius:9999px;animation:progressFillIn 1s ease-out;position:relative;overflow:hidden;"></div>' +
           '</div>' +
-          '<div style="font-size:0.7rem;color:#64748b;">' + (c.completedLessons || 0) + ' of ' + (c.totalLessons || 0) + ' lessons completed</div>' +
+          '<div style="font-size:11px;color:#64748b;margin-top:4px;">' + (c.completedLessons || 0) + ' / ' + (c.totalLessons || 0) + ' lessons completed</div>' +
           '</div>';
       }).join('')
     : '<p style="color:#64748b;font-size:0.85rem;">No courses enrolled yet.</p>';
@@ -929,19 +953,18 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
   }).join('');
 
   // Achievements badges — always show all 3 types (clickable to view list below)
+  // Website report badge tiles: 🥇 Quiz Gold #fbbf24 · 🥈 Quiz Silver #cbd5e1 · 🥉 Quiz Bronze #fb923c.
   const badgeTypes = [
-    { icon: '🏆', color: '#fbbf24', label: 'Super Master', type: 'super-master', count: superMasterCount },
-    { icon: '🥈', color: '#a78bfa', label: 'Master',       type: 'master',       count: masterCount },
-    { icon: '⭐', color: '#22c55e', label: 'Pro',          type: 'pro',          count: proCount },
+    { icon: '🥇', color: '#fbbf24', label: 'Quiz Gold',   type: 'super-master', count: superMasterCount },
+    { icon: '🥈', color: '#cbd5e1', label: 'Quiz Silver', type: 'master',       count: masterCount },
+    { icon: '🥉', color: '#fb923c', label: 'Quiz Bronze', type: 'pro',          count: proCount },
   ];
-  var achHtml = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;">';
+  var achHtml = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">';
   achHtml += badgeTypes.map(function(b) {
-    var isActive = b.count > 0;
-    return '<div onclick="_prShowBadgeList(\'' + b.type + '\')" style="cursor:pointer;background:' + (isActive ? b.color + '08' : 'rgba(255,255,255,0.02)') + ';border:1px solid ' + (isActive ? b.color + '25' : 'rgba(255,255,255,0.06)') + ';border-radius:16px;padding:22px 16px;text-align:center;transition:all 0.25s;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 6px 20px rgba(0,0,0,0.3)\';this.style.borderColor=\'' + b.color + '40\'" onmouseout="this.style.transform=\'none\';this.style.boxShadow=\'none\';this.style.borderColor=\'' + (isActive ? b.color + '25' : 'rgba(255,255,255,0.06)') + '\'">' +
-      '<div style="font-size:2rem;margin-bottom:10px;">' + b.icon + '</div>' +
-      '<div style="font-size:0.82rem;font-weight:700;color:#fff;margin-bottom:6px;">' + b.label + '</div>' +
-      '<div style="font-size:1.5rem;font-weight:800;color:' + b.color + ';">' + b.count + '</div>' +
-      '<div style="font-size:0.65rem;color:#64748b;margin-top:4px;">' + (isActive ? 'earned · tap to view' : 'not yet earned') + '</div>' +
+    return '<div onclick="_prShowBadgeList(\'' + b.type + '\')" style="cursor:pointer;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;text-align:center;transition:transform 0.15s;" onmouseover="this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.transform=\'none\'">' +
+      '<div style="font-size:30px;line-height:36px;">' + b.icon + '</div>' +
+      '<div style="font-size:20px;line-height:28px;font-weight:800;color:' + b.color + ';">' + b.count + '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;">' + b.label + '</div>' +
       '</div>';
   }).join('');
   achHtml += '</div>';
@@ -953,14 +976,15 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
   if (recentEl) {
     recentEl.innerHTML = achievements.length === 0
       ? '<p style="color:var(--muted);font-size:0.82rem;">No achievements yet.</p>'
-      : achievements.slice(0, 5).map(function(a) {
-          var icon = a.badgeType === 'super-master' ? '🏆' : a.badgeType === 'master' ? '🥈' : '⭐';
+      : achievements.slice(0, 1).map(function(a) { // website: the newest one under the badge tiles
+          var icon = a.badgeType === 'super-master' ? '🥇' : a.badgeType === 'master' ? '🥈' : '🥉';
           var date = new Date(a.earnedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-          return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">' +
-            '<span style="font-size:1.2rem;">' + icon + '</span>' +
-            '<div style="flex:1;"><div style="font-size:0.82rem;font-weight:600;color:#fff;">' + sanitize(a.title) + '</div>' +
-            '<div style="font-size:0.72rem;color:var(--muted);">' + [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u203a ') + '</div></div>' +
-            '<div style="font-size:0.72rem;color:var(--muted);">' + date + '</div></div>';
+          // Website AchCard: rounded-xl border white/10 bg white/[0.03] p-3, emoji 30px.
+          return '<div style="display:flex;align-items:flex-start;gap:12px;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;">' +
+            '<span style="font-size:30px;line-height:36px;">' + icon + '</span>' +
+            '<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:700;color:#fff;">' + sanitize(a.title) + '</div>' +
+            '<div style="font-size:12px;color:#94a3b8;">' + [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u00b7 ') + '</div>' +
+            '<div style="font-size:11px;color:#64748b;margin-top:4px;">' + date + '</div></div></div>';
         }).join('');
   }
 
@@ -968,26 +992,29 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
   // modal). Uses the same Course › Module › Lesson breadcrumb as the coins popup.
   const coinEl = document.getElementById('pr-coin-history');
   if (coinEl) {
-    var coinHtml = '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">' +
-      '<span style="font-size:2rem;font-weight:800;color:#ec4899;">' + (totalCoins || 0) + '</span>' +
-      '<span style="font-size:0.82rem;color:var(--muted);">Total Coins Earned</span>' +
-      '</div>';
+    // Website coins banner: rounded-xl, border amber-400/25, gradient amber-400/15 → orange-500/5, px16 py12.
+    var coinHtml = '<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;padding:12px 16px;border-radius:12px;border:1px solid rgba(251,191,36,0.25);background:linear-gradient(to bottom right,rgba(251,191,36,0.15),rgba(249,115,22,0.05));">' +
+      '<span style="font-size:36px;line-height:40px;">\uD83E\uDE99</span>' +
+      '<div><div style="font-size:30px;line-height:1;font-weight:900;color:#fcd34d;">' + (totalCoins || 0) + '</div>' +
+      '<div style="font-size:12px;line-height:16px;font-weight:600;color:#cbd5e1;">Total Coins Earned</div></div>' +
+      '</div>' +
+      '<div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#fff;">Recent Rewards</div>';
     if (_coinTx.length > 0) {
-      coinHtml += _coinTx.slice(0, 12).map(function (tx) {
+      coinHtml += '<div style="max-height:224px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:6px;">' + _coinTx.slice(0, 12).map(function (tx) {
         var isEarned = tx.type === 'EARNED';
         var ctx = (typeof _coinTxContext === 'function') ? _coinTxContext(tx) : '';
         var when = tx.createdAt ? new Date(tx.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
-        return '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);">' +
-          '<div style="flex:1;min-width:0;padding-right:10px;">' +
-          '<div style="font-size:0.82rem;color:#fff;">' + sanitize(tx.reason || '') + '</div>' +
-          (ctx ? '<div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">' + ctx + '</div>' : '') +
-          (when ? '<div style="font-size:0.66rem;color:#64748b;margin-top:2px;">' + when + '</div>' : '') +
+        return '<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.04);">' +
+          '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(tx.reason || '') + '</div>' +
+          (ctx ? '<div style="font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + ctx + '</div>' : '') +
           '</div>' +
-          '<span style="font-size:0.85rem;font-weight:700;white-space:nowrap;color:' + (isEarned ? '#22c55e' : '#ef4444') + ';">' + (isEarned ? '+' : '-') + tx.coins + '</span>' +
+          '<div style="text-align:right;"><div style="font-size:16px;font-weight:800;white-space:nowrap;color:' + (isEarned ? '#34d399' : '#f87171') + ';">' + (isEarned ? '+' : '-') + Math.abs(tx.coins) + '</div>' +
+          (when ? '<div style="font-size:10px;color:#64748b;">' + when + '</div>' : '') + '</div>' +
           '</div>';
-      }).join('');
+      }).join('') + '</div>';
     } else {
-      coinHtml += '<p style="color:var(--muted);font-size:0.82rem;">No rewards yet. Complete quizzes to earn coins!</p>';
+      coinHtml += '<p style="color:#94a3b8;font-size:14px;margin:0;">No coins yet. Take a quiz to earn your first coins!</p>';
     }
     coinEl.innerHTML = coinHtml;
   }
@@ -1006,29 +1033,30 @@ function _prShowBadgeList(badgeType) {
   var achievements = (window._prReportData && window._prReportData.achievements) || [];
   var filtered = achievements.filter(function(a) { return a.badgeType === badgeType; });
 
-  var badgeLabels = { 'super-master': '🏆 Super Master', 'master': '🥈 Master', 'pro': '⭐ Pro' };
-  var badgeColors = { 'super-master': '#fbbf24', 'master': '#a78bfa', 'pro': '#22c55e' };
+  // Website report labels (BADGE map in report/page.tsx).
+  var badgeLabels = { 'super-master': '🥇 Quiz Gold', 'master': '🥈 Quiz Silver', 'pro': '🥉 Quiz Bronze' };
   var label = badgeLabels[badgeType] || badgeType;
-  var color = badgeColors[badgeType] || '#fff';
 
   if (filtered.length === 0) {
-    container.innerHTML = '<div style="padding:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-align:center;">' +
-      '<div style="font-size:0.85rem;color:var(--muted);">No ' + label + ' badges earned yet.</div>' +
-      '<div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Score 90%+ and rank in top 3 to earn!</div></div>';
+    container.innerHTML = '<div style="font-size:14px;color:#94a3b8;">No ' + label.replace(/^\S+\s/, '') + ' badges earned yet.</div>';
     return;
   }
 
-  var html = '<div style="padding:14px;background:rgba(255,255,255,0.02);border:1px solid ' + color + '30;border-radius:12px;">';
-  html += '<div style="font-size:0.85rem;font-weight:700;color:' + color + ';margin-bottom:10px;">' + label + ' Badges (' + filtered.length + ')</div>';
-  filtered.forEach(function(a) {
+  var html = '<div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#fff;">' + label + ' Badges (' + filtered.length + ')</div><div style="display:flex;flex-direction:column;gap:8px;">';
+  filtered.slice(0, 3).forEach(function(a) {
     var date = new Date(a.earnedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">';
-    html += '  <div style="width:36px;height:36px;border-radius:10px;background:' + color + '20;border:1px solid ' + color + '40;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">' + (badgeType === 'super-master' ? '🏆' : badgeType === 'master' ? '🥈' : '⭐') + '</div>';
-    html += '  <div style="flex:1;">';
-    html += '    <div style="font-size:0.82rem;font-weight:600;color:#fff;">' + sanitize(a.title || a.lessonTitle || 'Achievement') + '</div>';
-    html += '    <div style="font-size:0.7rem;color:var(--muted);">' + [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u203a ') + (a.score ? ' · Score: ' + a.score + '%' : '') + (a.rank ? ' · Rank #' + a.rank : '') + '</div>';
+    var crumbs = [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u00b7 ');
+    html += '<div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;">';
+    html += '  <span style="font-size:30px;line-height:36px;">' + (badgeType === 'super-master' ? '🥇' : badgeType === 'master' ? '🥈' : '🥉') + '</span>';
+    html += '  <div style="flex:1;min-width:0;">';
+    html += '    <div style="font-size:16px;font-weight:700;color:#fff;">' + sanitize(a.title || a.lessonTitle || 'Achievement') + '</div>';
+    if (crumbs) html += '    <div style="font-size:12px;color:#94a3b8;">' + crumbs + '</div>';
+    html += '    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">';
+    if (a.score != null && a.score !== '') html += '<span style="font-size:11px;font-weight:700;color:#ddd6fe;background:rgba(139,92,246,0.15);border-radius:6px;padding:2px 8px;">Score: ' + a.score + '</span>';
+    if (a.rank != null && a.rank !== '') html += '<span style="font-size:11px;font-weight:700;color:#fcd34d;background:rgba(251,191,36,0.15);border-radius:6px;padding:2px 8px;">Rank #' + a.rank + '</span>';
+    html += '    </div>';
+    html += '    <div style="font-size:11px;color:#64748b;margin-top:4px;">' + date + '</div>';
     html += '  </div>';
-    html += '  <div style="font-size:0.68rem;color:var(--muted);">' + date + '</div>';
     html += '</div>';
   });
   html += '</div>';
@@ -1186,11 +1214,11 @@ function _ordRenderView(content) {
   var allOrders = data.orders || [];
 
   if (allOrders.length === 0) {
-    content.innerHTML = '<div style="text-align:center;padding:50px 20px;">' +
-      '<div style="width:64px;height:64px;border-radius:18px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px;">\uD83D\uDECD\uFE0F</div>' +
-      '<div style="font-size:1rem;font-weight:700;color:#fff;margin-bottom:6px;">No orders yet</div>' +
-      '<div style="font-size:0.82rem;color:#64748b;max-width:280px;margin:0 auto;line-height:1.5;">Your purchased courses will appear here.</div>' +
-      '<button onclick="navigate(\'courses\')" style="margin-top:16px;background:linear-gradient(135deg,#6c47ff,#b251ff);border:none;border-radius:10px;padding:10px 20px;color:#fff;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.transform=\'translateY(-1px)\'" onmouseout="this.style.transform=\'translateY(0)\'">Explore Courses</button>' +
+    content.innerHTML = '<div style="text-align:center;padding:48px 0;">' +
+      '<div style="width:64px;height:64px;border-radius:16px;background:rgba(139,92,246,0.1);border:1px solid rgba(167,139,250,0.15);display:flex;align-items:center;justify-content:center;font-size:1.875rem;margin:0 auto 16px;">\uD83D\uDECD\uFE0F</div>' +
+      '<div style="font-weight:700;color:#f1f5f9;">No orders yet</div>' +
+      '<div style="font-size:0.875rem;color:#94a3b8;max-width:24rem;margin:4px auto 0;">Your purchased courses will appear here.</div>' +
+      '<div style="margin-top:16px;"><button onclick="navigate(\'courses\')" style="background:linear-gradient(to right,#7c3aed,#d946ef);border:none;border-radius:12px;padding:10px 20px;color:#fff;font-size:0.875rem;font-weight:600;cursor:pointer;">Explore Courses</button></div>' +
       '</div>';
     return;
   }
@@ -1240,7 +1268,7 @@ function _ordRenderView(content) {
   // ── KPI cards ──
   var kpi = function(icon, accent, value, label, sub) {
     return '<div class="ord-kpi" style="--ac:' + accent + ';" onmouseover="this.style.borderColor=\'' + accent + '45\'" onmouseout="this.style.borderColor=\'\'">' +
-      '<div class="ord-kpi-ic" style="background:' + accent + '18;border-color:' + accent + '30;"><i class="fas ' + icon + '" style="color:' + accent + ';"></i></div>' +
+      '<div class="ord-kpi-ic" style="background:' + accent + '18;border-color:transparent;color:' + accent + ';">' + ({ 'fa-shopping-bag': '\uD83D\uDECD\uFE0F', 'fa-wallet': '\uD83D\uDC5B', 'fa-clock': '\u23F3' }[icon] || '') + '</div>' +
       '<div style="flex:1;min-width:0;">' +
       '<div class="ord-kpi-value">' + value + '</div>' +
       '<div class="ord-kpi-label">' + label + '</div>' +
@@ -1264,10 +1292,10 @@ function _ordRenderView(content) {
 
   // ── Order cards ──
   if (pageOrders.length === 0) {
-    html += '<div style="text-align:center;padding:44px 20px;">' +
-      '<div style="width:56px;height:56px;border-radius:16px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.18);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#a78bfa;margin:0 auto 14px;"><i class="fas fa-search"></i></div>' +
-      '<div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:6px;">No orders found</div>' +
-      '<div style="font-size:0.8rem;color:#64748b;max-width:300px;margin:0 auto;line-height:1.5;">Try a different search term or change the filter.</div>' +
+    html += '<div style="text-align:center;padding:48px 0;">' +
+      '<div style="width:64px;height:64px;border-radius:16px;background:rgba(139,92,246,0.1);border:1px solid rgba(167,139,250,0.15);display:flex;align-items:center;justify-content:center;font-size:1.875rem;margin:0 auto 16px;">\uD83D\uDD0D</div>' +
+      '<div style="font-weight:700;color:#f1f5f9;">No orders found</div>' +
+      '<div style="font-size:0.875rem;color:#94a3b8;max-width:24rem;margin:4px auto 0;">Try a different search term or change the filter.</div>' +
       '</div>';
   } else {
     html += '<div style="display:flex;flex-direction:column;gap:12px;">';
@@ -1289,7 +1317,7 @@ function _ordRenderView(content) {
         '<div class="ord-card-mid">' +
         '<div class="ord-card-title">' + sanitize(o.courseTitle) + '</div>' +
         '<div class="ord-card-oid">Order ID: ' + orderId + '</div>' +
-        '<div class="ord-card-date"><i class="far fa-calendar" style="font-size:0.66rem;"></i> ' + dateStr + ' \u2022 ' + timeStr + '</div>' +
+        '<div class="ord-card-date">\uD83D\uDCC5 ' + dateStr + ' \u2022 ' + timeStr + '</div>' +
         '</div>' +
         '<div class="ord-card-right">' +
         '<div class="ord-card-price">\u20B9' + o.amount + '</div>' +
@@ -2016,12 +2044,12 @@ function loadHelpPage() {
   var faqEl = document.getElementById('help-faq-list');
   if (!faqEl) return;
   faqEl.innerHTML = _helpFaqs.map(function(f, i) {
-    return '<div style="border:1px solid rgba(255,255,255,0.06);border-radius:12px;overflow:hidden;transition:all 0.2s;" onmouseover="this.style.borderColor=\'rgba(251,191,36,0.15)\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,0.06)\'">' +
-      '<div onclick="helpToggleFaq(' + i + ')" style="padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);transition:background 0.2s;" id="help-faq-q-' + i + '" onmouseover="this.style.background=\'rgba(251,191,36,0.04)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.02)\'">' +
-      '<span style="font-size:0.82rem;font-weight:600;color:#fff;">' + sanitize(f.q) + '</span>' +
-      '<i class="fas fa-chevron-down" style="color:#64748b;font-size:0.7rem;transition:transform 0.2s;" id="help-faq-icon-' + i + '"></i>' +
+    return '<div style="border:1px solid rgba(255,255,255,0.1);border-radius:12px;overflow:hidden;">' +
+      '<div onclick="helpToggleFaq(' + i + ')" style="padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);transition:background 0.15s;text-align:left;" id="help-faq-q-' + i + '" onmouseover="this.style.background=\'rgba(251,191,36,0.05)\'" onmouseout="this.style.background=\'rgba(255,255,255,0.02)\'">' +
+      '<span style="font-size:0.875rem;font-weight:600;color:#f1f5f9;">' + sanitize(f.q) + '</span>' +
+      '<i class="fas fa-chevron-down" style="color:#f1f5f9;font-size:0.8rem;transition:transform 0.15s;" id="help-faq-icon-' + i + '"></i>' +
       '</div>' +
-      '<div id="help-faq-a-' + i + '" style="display:none;padding:10px 14px;font-size:0.78rem;color:#94a3b8;line-height:1.6;background:rgba(251,191,36,0.02);border-top:1px solid rgba(255,255,255,0.04);">' + sanitize(f.a) + '</div>' +
+      '<div id="help-faq-a-' + i + '" style="display:none;padding:12px 14px;font-size:0.875rem;color:#94a3b8;line-height:1.25rem;border-top:1px solid rgba(255,255,255,0.05);">' + sanitize(f.a) + '</div>' +
       '</div>';
   }).join('');
 }
@@ -2360,10 +2388,11 @@ async function showAchievements() {
       ckCacheSet('/api/achievements', data);
       _renderAchievements(container, data);
       // Update dashboard achievement count
+      var achN = (typeof ckAchCount === 'function' && ckAchCount() != null) ? ckAchCount() : (data.achievements || []).length;
       var certEl = document.getElementById('stat-certificates');
-      if (certEl) certEl.innerHTML = String((data.achievements || []).length);
+      if (certEl) certEl.innerHTML = String(achN);
       var topbarAchEl = document.getElementById('topbar-achievements-count');
-      if (topbarAchEl) topbarAchEl.textContent = String((data.achievements || []).length);
+      if (topbarAchEl) topbarAchEl.textContent = String(achN);
     }
   } catch {
     if (!cached) container.innerHTML = '<p style="color:var(--danger)">Failed to load achievements.</p>';
@@ -2383,7 +2412,7 @@ function _renderAchievements(container, data) {
   var statsEl = document.getElementById('achievements-stats');
   if (statsEl && data.achievements) {
     var count = data.achievements.length;
-    statsEl.innerHTML = '<span style="font-size:0.82rem;font-weight:600;color:#fbbf24;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:5px;">\uD83C\uDFC6 ' + count + ' Badge' + (count !== 1 ? 's' : '') + ' Earned</span>';
+    statsEl.innerHTML = '<span style="font-size:14px;line-height:20px;font-weight:700;color:#fcd34d;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);border-radius:12px;padding:6px 12px;">\uD83C\uDFC6 ' + count + ' Badge' + (count !== 1 ? 's' : '') + ' Earned</span>';
   }
 
   if (data.achievements && data.achievements.length > 0) {
@@ -2396,43 +2425,39 @@ function _renderAchievements(container, data) {
       var glowColor = a.badgeType === 'super-master' ? 'rgba(251,191,36,0.12)' : a.badgeType === 'master' ? 'rgba(168,85,247,0.12)' : 'rgba(34,197,94,0.12)';
       var date = new Date(a.earnedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-      return '<div style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid ' + badgeBorder + ';border-radius:22px;padding:28px 30px;transition:all 0.3s ease;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-3px)\';this.style.borderColor=\'' + badgeColor + '50\';this.style.boxShadow=\'0 12px 30px ' + glowColor + '\'" onmouseout="this.style.transform=\'translateY(0)\';this.style.borderColor=\'' + badgeBorder + '\';this.style.boxShadow=\'none\'">' +
-        '<!-- Ambient glow -->' +
-        '<div style="position:absolute;top:-40%;right:-10%;width:180px;height:180px;background:radial-gradient(circle,' + glowColor + ',transparent 70%);pointer-events:none;"></div>' +
-        '<!-- Sparkle particles -->' +
-        '<div style="position:absolute;top:12%;right:15%;width:3px;height:3px;background:' + badgeColor + ';border-radius:50%;opacity:0.5;box-shadow:0 0 4px ' + badgeColor + ';"></div>' +
-        '<div style="position:absolute;top:20%;right:25%;width:2px;height:2px;background:' + badgeColor + ';border-radius:50%;opacity:0.3;box-shadow:0 0 3px ' + badgeColor + ';"></div>' +
-        '<div style="position:absolute;bottom:25%;right:8%;width:2px;height:2px;background:' + badgeColor + ';border-radius:50%;opacity:0.4;box-shadow:0 0 3px ' + badgeColor + ';"></div>' +
+      return '<div style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid ' + badgeBorder + ';border-radius:22px;padding:24px;transition:transform 0.15s ease;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.transform=\'translateY(0)\'">' +
+        '<!-- Ambient glow (website: 176px blurred circle, colour @ 9%) -->' +
+        '<div style="position:absolute;top:-48px;right:-32px;width:176px;height:176px;border-radius:50%;background:' + badgeColor + '18;filter:blur(64px);pointer-events:none;"></div>' +
         '<!-- Main layout -->' +
-        '<div style="display:flex;gap:24px;align-items:flex-start;">' +
+        '<div style="position:relative;display:flex;gap:20px;align-items:flex-start;">' +
         '<!-- Badge icon -->' +
-        '<div style="width:72px;min-width:72px;height:72px;border-radius:20px;background:' + badgeBg + ';border:1px solid ' + badgeBorder + ';display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 4px 16px rgba(0,0,0,0.2),0 0 12px ' + glowColor + ';">' + badgeIcon + '</div>' +
+        '<div style="width:72px;min-width:72px;height:72px;border-radius:16px;background:' + badgeBg + ';border:1px solid ' + badgeBorder + ';display:flex;align-items:center;justify-content:center;font-size:36px;">' + badgeIcon + '</div>' +
         '<!-- Details -->' +
         '<div style="flex:1;min-width:0;">' +
         '<!-- Badge type label -->' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
-        '<span style="font-size:0.65rem;font-weight:800;color:' + badgeColor + ';background:' + badgeBg + ';border:1px solid ' + badgeBorder + ';border-radius:6px;padding:3px 8px;letter-spacing:1px;text-transform:uppercase;">' + badgeLabel + '</span>' +
-        '<span style="font-size:0.65rem;color:#64748b;font-weight:500;">\u2713 EARNED</span>' +
+        '<span style="font-size:10px;line-height:16px;font-weight:800;color:' + badgeColor + ';background:' + badgeBg + ';border:1px solid ' + badgeBorder + ';border-radius:6px;padding:2px 8px;letter-spacing:0.05em;text-transform:uppercase;">' + badgeLabel + '</span>' +
+        '<span style="font-size:10px;line-height:16px;color:#64748b;">\u2713 EARNED</span>' +
         '</div>' +
         '<!-- Title -->' +
-        '<h4 style="color:#fff;font-weight:800;font-size:1.1rem;margin:0 0 4px;">' + sanitize(a.title) + '</h4>' +
+        '<h4 style="color:#fff;font-weight:800;font-size:18px;line-height:28px;margin:0;">' + sanitize(a.title) + '</h4>' +
         '<!-- Course \u203a Module \u203a Lesson (full hierarchy so kids know exactly where it was earned) -->' +
-        '<div style="font-size:0.8rem;color:#94a3b8;margin-bottom:14px;">' +
+        '<div style="font-size:14px;line-height:20px;color:#94a3b8;margin-bottom:12px;">' +
           [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u203a ') +
         '</div>' +
         '<!-- Score + Rank blocks -->' +
-        '<div style="display:flex;gap:12px;margin-bottom:14px;">' +
-        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 18px;text-align:center;min-width:80px;">' +
-        '<div style="font-size:0.65rem;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Score</div>' +
-        '<div style="font-size:1.2rem;font-weight:800;color:#4ade80;">' + a.score + '%</div>' +
+        '<div style="display:flex;gap:12px;margin-bottom:12px;">' +
+        '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:8px 16px;text-align:center;">' +
+        '<div style="font-size:10px;line-height:16px;color:#64748b;text-transform:uppercase;">Score</div>' +
+        '<div style="font-size:18px;line-height:28px;font-weight:800;color:#34d399;">' + a.score + '%</div>' +
         '</div>' +
-        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 18px;text-align:center;min-width:80px;">' +
-        '<div style="font-size:0.65rem;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Rank</div>' +
-        '<div style="font-size:1.2rem;font-weight:800;color:' + badgeColor + ';">#' + a.rank + '</div>' +
+        '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:8px 16px;text-align:center;">' +
+        '<div style="font-size:10px;line-height:16px;color:#64748b;text-transform:uppercase;">Rank</div>' +
+        '<div style="font-size:18px;line-height:28px;font-weight:800;color:' + badgeColor + ';">#' + a.rank + '</div>' +
         '</div>' +
         '</div>' +
         '<!-- Meta info -->' +
-        '<div style="font-size:0.75rem;color:#64748b;line-height:1.8;">' +
+        '<div style="font-size:12px;color:#64748b;line-height:1.625;">' +
         'Awarded to: <span style="color:#fff;font-weight:600;">' + sanitize(a.studentName) + '</span><br/>' +
         'Instructor: ' + sanitize(a.instructor) + ' \u00b7 ' + date +
         '</div>' +
@@ -2441,11 +2466,12 @@ function _renderAchievements(container, data) {
         '</div>';
     }).join('');
   } else {
-    container.innerHTML = '<div style="text-align:center;padding:60px 20px;">' +
-      '<div style="width:80px;height:80px;border-radius:22px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.15);display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 20px;box-shadow:0 4px 16px rgba(0,0,0,0.2);">\uD83C\uDFC6</div>' +
-      '<h3 style="color:#fff;font-weight:700;font-size:1.1rem;margin:0 0 8px;">Your trophy shelf is empty</h3>' +
-      '<p style="color:#94a3b8;font-size:0.85rem;margin:0 0 20px;max-width:320px;margin-left:auto;margin-right:auto;line-height:1.5;">Complete quizzes and climb the leaderboard to earn your first achievement!</p>' +
-      '<button onclick="navigate(\'courses\')" style="background:linear-gradient(135deg,#a855f7,#6366f1);color:#fff;font-size:0.82rem;font-weight:700;padding:10px 20px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);cursor:pointer;box-shadow:0 4px 12px rgba(139,92,246,0.3);transition:all 0.2s;" onmouseover="this.style.transform=\'scale(1.05)\'" onmouseout="this.style.transform=\'scale(1)\'">Start Learning \u2192</button>' +
+    // Website EmptyState (ui.tsx) + gradient purple-500 → indigo-500 action button
+    container.innerHTML = '<div class="pl-empty">' +
+      '<div class="pl-empty-ic">\uD83C\uDFC6</div>' +
+      '<div class="pl-empty-title">Your trophy shelf is empty</div>' +
+      '<div class="pl-empty-text">Complete quizzes and climb the leaderboard to earn your first achievement!</div>' +
+      '<div style="margin-top:16px;"><button onclick="navigate(\'courses\')" style="background:linear-gradient(to right,#a855f7,#6366f1);color:#fff;font-size:14px;font-weight:700;padding:10px 20px;border-radius:12px;border:0;cursor:pointer;">Start Learning \u2192</button></div>' +
       '</div>';
   }
 }
@@ -2605,23 +2631,35 @@ function _renderStudentProgress(data) {
     '<div style="font-size:0.68rem;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">Learning Score</div>' +
     '<div style="font-size:2.6rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#ec4899);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:12px;">' + score + '%</div>' +
     '<div class="sp-progress-track" style="max-width:340px;"><div class="sp-progress-fill" style="--sp-target:' + score + '%;background:linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899);box-shadow:0 0 10px rgba(139,92,246,0.5);"></div></div>' +
+    // How the score is made (same as mobile): quiz accuracy 50% + exercise completion 50%
+    '<div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:0.7rem;font-weight:700;">' +
+    '<span style="color:#64748b;">(</span>' +
+    '<span style="color:#c4b5fd;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);border-radius:20px;padding:3px 10px;">📝 Quiz ' + ((data.ratingBreakdown && data.ratingBreakdown.quiz) ? data.ratingBreakdown.quiz.accuracy : 0) + '%</span>' +
+    '<span style="color:#64748b;">+</span>' +
+    '<span style="color:#67e8f9;background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);border-radius:20px;padding:3px 10px;">💻 Exercises ' + ((data.ratingBreakdown && data.ratingBreakdown.exercise) ? data.ratingBreakdown.exercise.passRate : 0) + '%</span>' +
+    '<span style="color:#64748b;">+</span>' +
+    '<span style="color:#6ee7b7;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:3px 10px;">🎬 Lessons ' + lessonPctAll + '%</span>' +
+    '<span style="color:#64748b;">) ÷ 3 =</span>' +
+    '<span style="color:#f9a8d4;background:rgba(236,72,153,0.15);border:1px solid rgba(236,72,153,0.3);border-radius:20px;padding:3px 10px;">' + score + '%</span>' +
+    '</div>' +
+    '<div style="margin-top:6px;font-size:0.68rem;color:#64748b;">ℹ️ Score = average of quiz accuracy, exercises passed and lessons watched.</div>' +
     '<div style="font-size:0.76rem;color:#94a3b8;margin-top:10px;">Keep going! You\u2019re doing great.</div>' +
     '</div>' +
     '</div>' +
     // Stat cards row
     '<div style="display:grid;grid-template-columns:repeat(' + (totalXp !== null ? '3' : '2') + ',1fr);gap:14px;margin-top:22px;position:relative;z-index:1;">' +
-    '<div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;">' +
-    '<div style="width:44px;height:44px;border-radius:13px;background:rgba(139,92,246,0.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-book-open" style="color:#a78bfa;font-size:0.95rem;"></i></div>' +
-    '<div><div style="font-size:1.35rem;font-weight:800;color:#fff;line-height:1;">' + data.totalLessonsCompleted + ' / ' + data.totalLessons + '</div><div style="font-size:0.7rem;color:#94a3b8;margin-top:3px;">Lessons Completed</div><div style="font-size:0.66rem;color:#6ee7b7;font-weight:600;margin-top:1px;">' + lessonPctAll + '% Completed</div></div>' +
+    '<div style="background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.25);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;">' +
+    '<div style="width:40px;height:40px;border-radius:12px;background:rgba(34,197,94,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-book-open" style="color:#4ade80;font-size:0.95rem;"></i></div>' +
+    '<div><div style="font-size:18px;font-weight:800;color:#fff;line-height:1.25;">' + data.totalLessonsCompleted + ' / ' + data.totalLessons + '</div><div style="font-size:0.7rem;color:#94a3b8;margin-top:3px;">Lessons Completed</div><div style="font-size:0.66rem;color:#6ee7b7;font-weight:600;margin-top:1px;">' + lessonPctAll + '% Completed</div></div>' +
     '</div>' +
-    '<div style="background:rgba(34,211,238,0.05);border:1px solid rgba(34,211,238,0.15);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;">' +
-    '<div style="width:44px;height:44px;border-radius:13px;background:rgba(34,211,238,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-graduation-cap" style="color:#67e8f9;font-size:0.95rem;"></i></div>' +
-    '<div><div style="font-size:1.35rem;font-weight:800;color:#fff;line-height:1;">' + data.courses.length + '</div><div style="font-size:0.7rem;color:#94a3b8;margin-top:3px;">Courses Enrolled</div><div style="font-size:0.66rem;color:#67e8f9;font-weight:600;margin-top:1px;">Keep learning</div></div>' +
+    '<div style="background:rgba(139,92,246,0.07);border:1px solid rgba(139,92,246,0.25);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;">' +
+    '<div style="width:40px;height:40px;border-radius:12px;background:rgba(139,92,246,0.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-graduation-cap" style="color:#a78bfa;font-size:0.95rem;"></i></div>' +
+    '<div><div style="font-size:18px;font-weight:800;color:#fff;line-height:1.25;">' + data.courses.length + '</div><div style="font-size:0.7rem;color:#94a3b8;margin-top:3px;">Courses Enrolled</div><div style="font-size:0.66rem;color:#67e8f9;font-weight:600;margin-top:1px;">Keep learning</div></div>' +
     '</div>' +
     (totalXp !== null ?
-    '<div style="background:rgba(236,72,153,0.05);border:1px solid rgba(236,72,153,0.15);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;">' +
-    '<div style="width:44px;height:44px;border-radius:13px;background:rgba(236,72,153,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:0.72rem;font-weight:800;color:#f472b6;">XP</span></div>' +
-    '<div><div style="font-size:1.35rem;font-weight:800;color:#fff;line-height:1;">' + totalXp + ' XP</div><div style="font-size:0.7rem;color:#94a3b8;margin-top:3px;">Total XP Earned</div><div style="font-size:0.66rem;color:#f472b6;font-weight:600;margin-top:1px;">Level up!</div></div>' +
+    '<div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.25);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;">' +
+    '<div style="width:40px;height:40px;border-radius:12px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:0.72rem;font-weight:800;color:#fbbf24;">XP</span></div>' +
+    '<div><div style="font-size:18px;font-weight:800;color:#fff;line-height:1.25;">' + totalXp + ' XP</div><div style="font-size:0.7rem;color:#94a3b8;margin-top:3px;">Total XP Earned</div><div style="font-size:0.66rem;color:#f472b6;font-weight:600;margin-top:1px;">Level up!</div></div>' +
     '</div>' : '') +
     '</div>' +
     // Rating breakdown toggle
@@ -2734,7 +2772,7 @@ function _renderStudentProgress(data) {
     coursesHtml = '<div style="text-align:center;padding:40px;"><i class="fas fa-book-open" style="font-size:2rem;color:var(--muted);margin-bottom:12px;display:block;"></i><p style="color:var(--muted);">No enrolled courses yet. Start learning to see your progress!</p></div>';
   }
 
-  content.innerHTML = overallHtml + '<div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:16px;">Course-wise Progress</div>' + coursesHtml;
+  content.innerHTML = overallHtml + '<div style="font-size:18px;line-height:28px;font-weight:800;color:#fff;margin-bottom:16px;">Course-wise Progress</div>' + coursesHtml;
 }
 
 // ─── Homework Tab (Lazy Load) ────────────────────────────────────────────────
@@ -2805,15 +2843,16 @@ function _initLessonRateTab() {
   container.innerHTML = '';
   for (var i = 1; i <= 5; i++) {
     var star = document.createElement('span');
-    star.textContent = '☆';
+    star.textContent = '⭐';
     star.dataset.value = i;
-    star.style.cssText = 'font-size:2.2rem;cursor:pointer;transition:all 0.2s;color:rgba(255,255,255,0.3);';
+    star.style.cssText = 'font-size:1.9rem;cursor:pointer;transition:all 0.2s;filter:grayscale(1);opacity:0.4;';
     star.onclick = function() {
       if (_lessonAlreadyRated) return; // locked — no re-rating
       _lessonRating = parseInt(this.dataset.value);
       container.querySelectorAll('span').forEach(function(s) {
-        s.textContent = parseInt(s.dataset.value) <= _lessonRating ? '★' : '☆';
-        s.style.color = parseInt(s.dataset.value) <= _lessonRating ? '#fbbf24' : 'rgba(255,255,255,0.3)';
+        var on = parseInt(s.dataset.value) <= _lessonRating;
+        s.style.filter = on ? 'none' : 'grayscale(1)';
+        s.style.opacity = on ? '1' : '0.4';
       });
     };
     container.appendChild(star);
@@ -2843,8 +2882,8 @@ function _lockLessonRateForm(existingRating) {
   if (container) {
     container.querySelectorAll('span').forEach(function(s) {
       var on = parseInt(s.dataset.value) <= _lessonRating;
-      s.textContent = on ? '★' : '☆';
-      s.style.color = on ? '#fbbf24' : 'rgba(255,255,255,0.3)';
+      s.style.filter = on ? 'none' : 'grayscale(1)';
+      s.style.opacity = on ? '1' : '0.4';
       s.style.cursor = 'default';
     });
   }
@@ -2928,7 +2967,7 @@ async function _loadLessonReviews() {
       html += '<div style="font-weight:700;font-size:0.88rem;color:#fff;margin-bottom:10px;">Student Reviews</div>';
       data.reviews.slice(0, 10).forEach(function(r) {
         var stars = '';
-        for (var i = 1; i <= 5; i++) stars += i <= r.rating ? '★' : '☆';
+        for (var i = 1; i <= r.rating && i <= 5; i++) stars += '⭐';
         var date = new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
         html += '<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);">';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">';

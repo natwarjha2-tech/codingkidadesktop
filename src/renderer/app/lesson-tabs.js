@@ -308,7 +308,34 @@ async function submitQuiz(qIndex) {
   });
 
   if (answeredCount === totalQuestions) {
-    // All questions answered — show completion summary
+    // All questions answered. Don't jump straight to the score: on a WRONG last
+    // answer the student must first see Codo's help (like every other question),
+    // so show a "See my score" button. A CORRECT last answer moves on by itself
+    // after a short moment.
+    var _showScore = function () {
+      var b = card.querySelector('.quiz-score-btn');
+      if (b) b.remove();
+      _showQuizCompletion(correctCount, totalQuestions);
+    };
+    if (!card.querySelector('.quiz-score-btn')) {
+      var scoreBtn = document.createElement('button');
+      scoreBtn.className = 'quiz-submit-btn quiz-score-btn';
+      scoreBtn.style.cssText = 'margin-top:14px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#431407;';
+      scoreBtn.textContent = 'See my score 🏁';
+      scoreBtn.onclick = function () { clearTimeout(_quizScoreTimer); _showScore(); };
+      card.appendChild(scoreBtn);
+    }
+    clearTimeout(_quizScoreTimer);
+    if (selectedIndex === correctIndex) _quizScoreTimer = setTimeout(_showScore, 2000);
+  }
+}
+
+// Pending "show the score" after a correct last answer (cancelled if the student taps the button).
+var _quizScoreTimer = null;
+
+/** Quiz finished: score summary + Codo's thank-you (and close full screen). */
+function _showQuizCompletion(correctCount, totalQuestions) {
+  {
     var completionEl = document.getElementById('quiz-completion-summary');
     if (!completionEl) {
       completionEl = document.createElement('div');
@@ -1002,13 +1029,13 @@ async function requestLessonHelp(btn) {
       // Request succeeded but no help text — restore and show a gentle notice.
       btn.style.pointerEvents = '';
       if (sayEl) { sayEl.innerHTML = origSay; } else { btn.disabled = false; btn.innerHTML = origHtml; }
-      panel.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;color:#f59e0b;font-size:0.82rem;">\u23f3 ' + sanitize((data && data.message) || 'Codo is a little busy. Please try again in a moment.') + '</div>';
+      panel.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;color:#f59e0b;font-size:0.82rem;">' + codoFailHtml(data && data.message) + '</div>';
     }
   } catch (e) {
     btn.style.opacity = '1';
     btn.style.pointerEvents = '';
     if (sayEl) { sayEl.innerHTML = origSay; } else { btn.disabled = false; btn.innerHTML = origHtml; }
-    panel.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;color:#f59e0b;font-size:0.82rem;">\u23f3 Codo is a little busy. Please try again in a moment.</div>';
+    panel.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;color:#f59e0b;font-size:0.82rem;">' + codoFailHtml('') + '</div>';
   }
 }
 
@@ -1099,7 +1126,7 @@ async function _streamLessonHelp(res, ctx) {
   }
 
   if (!full) {
-    panel.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;color:#f59e0b;font-size:0.82rem;">\u23f3 Codo is a little busy. Please try again in a moment.</div>';
+    panel.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;color:#f59e0b;font-size:0.82rem;">' + codoFailHtml(meta && meta.message) + '</div>';
     btn.style.pointerEvents = '';
     if (sayEl) { sayEl.innerHTML = ctx.origSay; } else { btn.disabled = false; btn.innerHTML = ctx.origHtml; }
     return;

@@ -79,11 +79,92 @@ function _aiCodoAvatar() {
     '</div>';
 }
 
-async function sendAI() {
+var _AI_QUICK = [
+  'What is a for loop?', 'How does recursion work?', 'What is an array?',
+  'Explain OOP in simple words', 'What is Big-O notation?', "What's the difference between Python and Java?"
+];
+var _aiWelcomeHtml = null;
+
+function _aiToken() { return localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || ''; }
+
+function aiVoiceOn() { return localStorage.getItem('ck_codo_voice') !== 'off'; }
+
+function aiRenderVoiceBtn() {
+  var b = document.getElementById('ai-voice-btn');
+  if (!b) return;
+  var on = aiVoiceOn();
+  b.textContent = on ? '🔊 Voice on' : '🔇 Voice off';
+  b.style.borderColor = on ? 'rgba(56,189,248,0.3)' : 'rgba(255,255,255,0.15)';
+  b.style.background = on ? 'rgba(56,189,248,0.1)' : 'rgba(255,255,255,0.05)';
+  b.style.color = on ? '#bae6fd' : '#94a3b8';
+}
+
+function aiToggleVoice() {
+  var on = !aiVoiceOn();
+  localStorage.setItem('ck_codo_voice', on ? 'on' : 'off');
+  if (!on && typeof _codoStopAll === 'function') _codoStopAll();
+  aiRenderVoiceBtn();
+}
+
+function aiRenderSparks(s) {
+  var pill = document.getElementById('ai-sparks-pill');
+  if (!pill || !s) return;
+  pill.style.display = 'inline-flex';
+  var free = document.getElementById('ai-sparks-free');
+  if (free) { free.style.display = s.guest ? 'none' : ''; free.textContent = '🎁 ' + s.freeLeftToday + ' free'; }
+  var bal = document.getElementById('ai-sparks-bal');
+  if (bal) bal.textContent = '⚡ ' + s.balance;
+  window._ckSparks = s;
+}
+
+function aiLoadSparks() {
+  var t = _aiToken();
+  if (!t) return;
+  fetch(BASE_URL + '/api/sparks', { headers: { Authorization: 'Bearer ' + t } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d && typeof d.balance === 'number') aiRenderSparks(d); })
+    .catch(function () {});
+}
+
+function aiRenderQuick() {
+  var box = document.getElementById('ai-quick');
+  if (!box) return;
+  box.innerHTML = '';
+  _AI_QUICK.forEach(function (q) {
+    var b = document.createElement('button');
+    b.textContent = '→ ' + q;
+    b.style.cssText = 'text-align:left;border-radius:12px;border:1px solid rgba(167,139,250,0.25);background:rgba(139,92,246,0.1);color:#cbd5e1;padding:12px 14px;font-size:0.85rem;font-weight:600;cursor:pointer;';
+    b.onclick = function () { sendAI(q); };
+    box.appendChild(b);
+  });
+}
+
+function aiNewChat() {
+  if (typeof _codoStopAll === 'function') _codoStopAll();
+  _dashboardAIHistory = [];
+  var c = document.getElementById('aiMessages');
+  if (c && _aiWelcomeHtml != null) { c.innerHTML = _aiWelcomeHtml; aiRenderQuick(); }
+  var nb = document.getElementById('ai-newchat-btn');
+  if (nb) nb.style.display = 'none';
+}
+
+function aiInitPage() {
+  var c = document.getElementById('aiMessages');
+  if (c && _aiWelcomeHtml == null) _aiWelcomeHtml = c.innerHTML;
+  aiRenderQuick();
+  aiRenderVoiceBtn();
+  aiLoadSparks();
+}
+
+async function sendAI(q) {
   const input = document.getElementById('aiInput');
-  const msg = input.value.trim();
+  const msg = (typeof q === 'string' ? q : input.value).trim();
   if (!msg) return;
   const container = document.getElementById('aiMessages');
+  const quick = document.getElementById('ai-quick');
+  if (quick) quick.style.display = 'none';
+  const nb = document.getElementById('ai-newchat-btn');
+  if (nb) nb.style.display = '';
   const sendBtn = input ? input.closest('.chat-input-bar')?.querySelector('button') : null;
 
   // Disable input and button during fetch
@@ -109,11 +190,19 @@ async function sendAI() {
     const response = await fetch(BASE_URL + '/api/ai-mentor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ question: msg, mode: 'general' }),
+      // Conversation memory: the last few messages, so "yes" continues the topic.
+      body: JSON.stringify({ question: msg, mode: 'general', history: _dashboardAIHistory.slice(-8) }),
     });
 
     const result = await response.json();
     document.getElementById('ai-loading')?.remove();
+
+    if (result.sparks) aiRenderSparks(result.sparks);
+
+    if (result.success && result.answer && !result.sparksExhausted) {
+      _dashboardAIHistory.push({ role: 'user', text: msg }, { role: 'codo', text: result.answer });
+      if (_dashboardAIHistory.length > 20) _dashboardAIHistory = _dashboardAIHistory.slice(-20);
+    }
 
     if (result.success && result.answer) {
       // Reuse the shared quiz-Help markdown formatter for consistency.
@@ -154,26 +243,31 @@ async function sendAI() {
         bubbleInner += '</div>';
       }
 
+      if (result.sparksExhausted) {
+        const guest = result.sparks && result.sparks.guest;
+        bubbleInner += '<button onclick="' + (guest ? "navigate('login')" : "navigate('sparks')") + '" style="margin-top:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#fbbf24,#f97316);color:#431407;font-weight:800;font-size:0.78rem;padding:8px 16px;cursor:pointer;">⚡ ' + (guest ? 'Sign up free' : 'Get more Codo Sparks') + '</button>';
+      }
+
       const aiDiv = document.createElement('div');
       aiDiv.className = 'ai-msg';
       aiDiv.innerHTML = _aiCodoAvatar() + '<div class="ai-bubble" style="color:#e2e8f0">' + bubbleInner + '</div>';
       container.appendChild(aiDiv);
 
-      // Codo reads the answer aloud automatically (same as quiz Help).
-      if (typeof _codoSpeak === 'function') {
+      // Codo reads the answer aloud automatically (same as quiz Help) unless voice is off.
+      if (typeof _codoSpeak === 'function' && aiVoiceOn() && !result.sparksExhausted) {
         _codoSpeak(spokenText, document.getElementById(speakId));
       }
     } else {
       const errDiv = document.createElement('div');
       errDiv.className = 'ai-msg';
-      errDiv.innerHTML = _aiCodoAvatar() + '<div class="ai-bubble" style="color:#f59e0b">\u23f3 ' + (result.message || 'Codo is busy. Please wait a few seconds and try again.') + '</div>';
+      errDiv.innerHTML = _aiCodoAvatar() + '<div class="ai-bubble" style="color:#f59e0b">' + codoFailHtml(result.message) + '</div>';
       container.appendChild(errDiv);
     }
   } catch (err) {
     document.getElementById('ai-loading')?.remove();
     const errDiv = document.createElement('div');
     errDiv.className = 'ai-msg';
-    errDiv.innerHTML = _aiCodoAvatar() + '<div class="ai-bubble" style="color:#f59e0b">\u23f3 Codo is busy. Please wait a few seconds and try again.</div>';
+    errDiv.innerHTML = _aiCodoAvatar() + '<div class="ai-bubble" style="color:#f59e0b">' + codoFailHtml('') + '</div>';
     container.appendChild(errDiv);
   }
 

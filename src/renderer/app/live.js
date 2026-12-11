@@ -89,7 +89,7 @@ async function renderLiveClasses() {
   var token = _liveToken();
   if (!token) {
     if (loading) loading.style.display = 'none';
-    if (empty) { empty.style.display = 'block'; empty.textContent = 'Please log in to see your live classes.'; }
+    _liveSetEmpty('msg', 'Please log in to see your live classes.');
     return;
   }
 
@@ -147,7 +147,7 @@ async function renderLiveClasses() {
     // error message if we had nothing to show.
     if (!hasCache) {
       if (loading) loading.style.display = 'none';
-      if (empty) { empty.style.display = 'block'; empty.textContent = 'Could not load live classes. Please try again.'; }
+      _liveSetEmpty('msg', 'Could not load live classes. Please try again.');
     }
   } finally {
     _liveLoading = false;
@@ -162,49 +162,136 @@ function _liveRenderLists(hosting, enrolled) {
   var loading = document.getElementById('live-loading');
   if (!list) return;
 
+  _liveHosting = hosting || [];
+  _liveEnrolled = enrolled || [];
   if (loading) loading.style.display = 'none';
-  list.innerHTML = '';
+  _liveDraw();
+}
 
-  if ((!hosting || hosting.length === 0) && (!enrolled || enrolled.length === 0)) {
-    if (empty) { empty.style.display = 'block'; empty.textContent = 'No live classes scheduled right now. Check back soon!'; }
-    return;
+// Last lists that were rendered (so subject chips / tabs can redraw without refetching).
+var _liveHosting = [];
+var _liveEnrolled = [];
+var _liveSubject = 'All';
+
+// Re-draw from the last data (used by the tabs and subject chips).
+function _liveRepaint() { _liveDraw(); }
+
+function _liveSelectSubject(name) { _liveSubject = name; _liveDraw(); }
+
+// Website-style empty / info states.
+//   kind 'empty'       → "No live classes scheduled" card with a "Keep learning" button
+//   kind 'unavailable' → "Live classes not enabled yet"
+//   kind 'msg'         → plain message (login / network errors) in the same card style
+function _liveSetEmpty(kind, text) {
+  var empty = document.getElementById('live-empty');
+  var chips = document.getElementById('live-chips');
+  var list = document.getElementById('live-list');
+  var loading = document.getElementById('live-loading');
+  if (!empty) return;
+  if (loading) loading.style.display = 'none';
+  if (chips) chips.style.display = 'none';
+  if (list && kind !== 'msg') list.innerHTML = '';
+  if (typeof _lrecOpen !== 'undefined' && _lrecOpen) { empty.style.display = 'none'; return; }
+  if (kind === 'empty') {
+    empty.className = 'lv-state lv-state-violet';
+    empty.innerHTML =
+      '<div class="lv-state-ic">📅</div><h3>No live classes scheduled</h3>' +
+      '<p>Your teacher will notify you when the next class is ready. Check back soon!</p>' +
+      '<button class="lv-state-btn" onclick="navigate(\'courses\')">Keep learning in the meantime →</button>';
+  } else if (kind === 'unavailable') {
+    empty.className = 'lv-state';
+    empty.innerHTML =
+      '<div class="lv-state-ic">📡</div><h3>Live classes not enabled yet</h3>' +
+      '<p>Your teacher hasn\'t set up live classes. Check back soon!</p>';
+  } else {
+    empty.className = 'lv-state';
+    empty.innerHTML = '<div class="lv-state-ic">📡</div><p>' + sanitize(text || '') + '</p>';
   }
-  if (empty) empty.style.display = 'none';
+  empty.style.display = 'block';
+}
+
+// One subject group: header (📚 tile, name, count pill) + a responsive card grid.
+function _liveGroup(name, items, isHost) {
+  var sec = document.createElement('section');
+  sec.className = 'lv-group';
+  var head = document.createElement('div');
+  head.className = 'lv-group-head';
+  head.innerHTML = '<span class="lv-group-ic">' + (isHost ? '🎓' : '📚') + '</span>' +
+    '<h2>' + sanitize(name) + '</h2>' +
+    '<span class="lv-count">' + items.length + ' class' + (items.length === 1 ? '' : 'es') + '</span>';
+  sec.appendChild(head);
+  var grid = document.createElement('div');
+  grid.className = 'lv-grid';
+  items.forEach(function (c) { grid.appendChild(_renderLiveCard(c, isHost)); });
+  sec.appendChild(grid);
+  return sec;
+}
+
+// Draw the class list: host section, then the joinable classes grouped by subject
+// (live first, then by start time) with subject chips — same as the website.
+function _liveDraw() {
+  var list = document.getElementById('live-list');
+  var chips = document.getElementById('live-chips');
+  var empty = document.getElementById('live-empty');
+  if (!list) return;
+  var hosting = _liveHosting, enrolled = _liveEnrolled;
+
+  if (hosting.length === 0 && enrolled.length === 0) { _liveSetEmpty('empty'); return; }
+  if (empty) { empty.style.display = 'none'; empty.className = ''; }
+
+  list.innerHTML = '';
+  var recOpen = (typeof _lrecOpen !== 'undefined' && _lrecOpen);
 
   // Teacher section (only when hosting something).
-  if (hosting && hosting.length > 0) {
-    list.appendChild(_liveSectionHeader('Your Classes (Host)'));
-    hosting.forEach(function (c) { list.appendChild(_renderLiveCard(c, true)); });
+  if (hosting.length > 0) list.appendChild(_liveGroup('Your Classes (Host)', hosting, true));
+
+  // Student / joinable classes, grouped by subject (course).
+  var sorted = enrolled.slice().sort(function (a, b) {
+    var la = a.status === 'live' ? 0 : 1, lb = b.status === 'live' ? 0 : 1;
+    if (la !== lb) return la - lb;
+    var ta = a.scheduledAt ? new Date(a.scheduledAt).getTime() : 8.64e15;
+    var tb = b.scheduledAt ? new Date(b.scheduledAt).getTime() : 8.64e15;
+    return ta - tb;
+  });
+  var order = [], byName = {};
+  sorted.forEach(function (c) {
+    var k = c.courseTitle || 'Other';
+    if (!byName[k]) { byName[k] = []; order.push(k); }
+    byName[k].push(c);
+  });
+  var active = (_liveSubject === 'All' || byName[_liveSubject]) ? _liveSubject : 'All';
+
+  // Subject chips (only when there is more than one subject).
+  if (chips) {
+    chips.innerHTML = '';
+    if (order.length > 1) {
+      [{ name: 'All', n: sorted.length }].concat(order.map(function (k) { return { name: k, n: byName[k].length }; })).forEach(function (s) {
+        var b = document.createElement('button');
+        b.className = 'lv-chip' + (active === s.name ? ' active' : '');
+        b.innerHTML = sanitize(s.name) + ' <span>' + s.n + '</span>';
+        b.onclick = function () { _liveSelectSubject(s.name); };
+        chips.appendChild(b);
+      });
+      chips.style.display = recOpen ? 'none' : 'flex';
+    } else {
+      chips.style.display = 'none';
+    }
   }
 
-  // Student / joinable section.
-  if (enrolled && enrolled.length > 0) {
-    if (hosting && hosting.length > 0) list.appendChild(_liveSectionHeader('Classes You Can Join'));
-    enrolled.forEach(function (c) { list.appendChild(_renderLiveCard(c, false)); });
-  }
+  order.forEach(function (k) {
+    if (active === 'All' || active === k) list.appendChild(_liveGroup(k, byName[k], false));
+  });
 
   // (Re)start the shared countdown ticker for any upcoming-class countdowns
   // just rendered. Idempotent + self-stops when no countdowns remain.
   _liveStartCountdownTicker();
 }
 
-// Small section heading between the host + joinable groups.
-function _liveSectionHeader(text) {
-  var h = document.createElement('h3');
-  h.textContent = text;
-  h.style.cssText = 'font-size:0.95rem;font-weight:700;color:#fff;margin:8px 0 2px;';
-  return h;
-}
-
 // Feature-off state (backend returned 503).
 function _liveShowUnavailable() {
-  var list = document.getElementById('live-list');
-  var empty = document.getElementById('live-empty');
-  var loading = document.getElementById('live-loading');
   _liveLoading = false;
-  if (loading) loading.style.display = 'none';
-  if (list) list.innerHTML = '';
-  if (empty) { empty.style.display = 'block'; empty.textContent = 'Live classes are not enabled yet.'; }
+  _liveHosting = []; _liveEnrolled = [];
+  _liveSetEmpty('unavailable');
 }
 
 // Build one class card. `isHost` → teacher controls (Start/Rejoin/End); else
@@ -214,29 +301,29 @@ function _renderLiveCard(c, isHost) {
   var card = document.createElement('div');
   card.className = 'live-card';
 
-  var when = _liveFormatWhen(c.scheduledAt);
-  var dur = c.durationMinutes ? (' · ' + c.durationMinutes + ' min') : '';
+  card.className = 'live-card lv-card' + (isLive ? ' is-live' : '');
+
   var instructor = c.instructorName ? sanitize(c.instructorName) : 'Instructor';
   var courseTitle = c.courseTitle ? sanitize(c.courseTitle) : '';
 
-  var meta = isLive
-    ? (instructor + (courseTitle ? ' · ' + courseTitle : ''))
-    : (instructor + (courseTitle ? ' · ' + courseTitle : '') + ' · ' + when + dur);
+  var titleHtml = (isLive ? '<span class="lv-ping"></span>' : '') + '<span class="lv-clamp">' + sanitize(c.title || 'Live Class') + '</span>';
 
-  var titleHtml = (isLive ? '<span class="live-dot"></span>' : '') + sanitize(c.title || 'Live Class');
+  // Info pills (same as the website): instructor, subject, date, length.
+  var pills =
+    '<span><i class="fas fa-users"></i> ' + instructor + '</span>' +
+    (courseTitle ? '<span><i class="fas fa-video"></i> ' + courseTitle + '</span>' : '') +
+    (!isLive && c.scheduledAt ? '<span><i class="far fa-calendar"></i> ' + sanitize(_liveFormatWhen(c.scheduledAt)) + '</span>' : '') +
+    (!isLive && c.durationMinutes ? '<span><i class="far fa-clock"></i> ' + c.durationMinutes + ' min</span>' : '');
 
-  if (c.agenda) {
-    meta += '<br><span style="opacity:0.75;">' + sanitize(c.agenda) + '</span>';
-  }
+  var agendaHtml = c.agenda ? '<p class="lv-agenda">' + sanitize(c.agenda) + '</p>' : '';
 
   // Countdown for UPCOMING (scheduled, not-yet-live) classes with a known time.
-  // A single shared ticker (_liveStartCountdownTicker) updates all such spans
-  // every second, so there's no per-card timer. The span carries the target
+  // A single shared ticker (_liveStartCountdownTicker) updates all such elements
+  // every second, so there's no per-card timer. The element carries the target
   // time in data-countdown; the ticker reads it.
-  if (!isLive && c.scheduledAt) {
-    meta += '<br><span class="live-countdown" data-countdown="' + sanitize(c.scheduledAt) + '">' +
-      _liveCountdownText(c.scheduledAt) + '</span>';
-  }
+  var countdownHtml = (!isLive && c.scheduledAt)
+    ? '<div class="live-countdown lv-countdown" data-countdown="' + sanitize(c.scheduledAt) + '">' + _liveCountdownText(c.scheduledAt) + '</div>'
+    : '';
 
   // P9: the primary button's LABEL reflects the real, current instance for BOTH
   // host and student — all driven by the text (no extra badges):
@@ -255,12 +342,12 @@ function _renderLiveCard(c, isHost) {
         ? 'Ongoing <i class="fas fa-circle" style="font-size:0.5rem;vertical-align:middle;"></i>'
         : (joinedBefore ? 'Rejoin <i class="fas fa-arrow-right"></i>' : 'Join <i class="fas fa-arrow-right"></i>');
       btn =
-        '<div style="display:flex;gap:8px;">' +
-          '<button class="btn btn-danger" onclick="joinLiveClass(\'' + c.id + '\', this)">' + hostLabel + '</button>' +
-          '<button class="btn btn-outline" onclick="endLiveClass(\'' + c.id + '\', this)">End</button>' +
+        '<div class="lv-btn-row">' +
+          '<button class="lv-btn lv-btn-join" onclick="joinLiveClass(\'' + c.id + '\', this)">' + hostLabel + '</button>' +
+          '<button class="lv-btn lv-btn-end" onclick="endLiveClass(\'' + c.id + '\', this)">End</button>' +
         '</div>';
     } else {
-      btn = '<button class="btn btn-danger" onclick="startLiveClass(\'' + c.id + '\', this)">Start Now <i class="fas fa-bolt"></i></button>';
+      btn = '<button class="lv-btn lv-btn-join" onclick="startLiveClass(\'' + c.id + '\', this)">Start Now <i class="fas fa-bolt"></i></button>';
     }
   } else {
     // Student controls.
@@ -268,17 +355,23 @@ function _renderLiveCard(c, isHost) {
       var stuLabel = inRoom
         ? 'Ongoing <i class="fas fa-circle" style="font-size:0.5rem;vertical-align:middle;"></i>'
         : (joinedBefore ? 'Rejoin <i class="fas fa-arrow-right"></i>' : 'Join Now <i class="fas fa-arrow-right"></i>');
-      btn = '<button class="btn btn-danger" onclick="joinLiveClass(\'' + c.id + '\', this)">' + stuLabel + '</button>';
+      btn = '<button class="lv-btn lv-btn-join" onclick="joinLiveClass(\'' + c.id + '\', this)">' + (inRoom || joinedBefore ? stuLabel : '<i class="fas fa-play"></i> Join Now →') + '</button>';
     } else {
-      btn = '<button class="btn btn-outline" disabled title="Starts at the scheduled time"><i class="fas fa-clock"></i> Scheduled</button>';
+      btn = '<button class="lv-btn lv-btn-sched" disabled title="Starts at the scheduled time"><i class="far fa-clock"></i> Scheduled</button>';
     }
   }
 
   card.innerHTML =
-    '<div class="live-info">' +
-      '<h4>' + titleHtml + '</h4>' +
-      '<p>' + meta + '</p>' +
-    '</div>' + btn;
+    '<div class="lv-glow"></div>' +
+    '<div class="lv-card-in">' +
+      '<div class="lv-top">' +
+        '<h4 class="lv-title">' + titleHtml + '</h4>' +
+        '<span class="lv-badge ' + (isLive ? 'is-live' : '') + '">' + (isLive ? '● LIVE' : 'Scheduled') + '</span>' +
+      '</div>' +
+      '<div class="lv-pills">' + pills + '</div>' +
+      agendaHtml + countdownHtml +
+      '<div class="lv-cta">' + btn + '</div>' +
+    '</div>';
 
   return card;
 }
@@ -427,13 +520,13 @@ async function endLiveClass(classId, btnEl, skipConfirm) {
 
 // Human-friendly schedule time.
 function _liveFormatWhen(iso) {
-  if (!iso) return 'Not scheduled';
+  if (!iso) return 'Time to be announced';
   try {
     var d = new Date(iso);
-    if (isNaN(d.getTime())) return 'Not scheduled';
-    return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    if (isNaN(d.getTime())) return 'Time to be announced';
+    return d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   } catch (e) {
-    return 'Not scheduled';
+    return 'Time to be announced';
   }
 }
 
@@ -444,20 +537,18 @@ function _liveCountdownText(iso) {
   var target = Date.parse(iso);
   if (isNaN(target)) return '';
   var ms = target - Date.now();
-  if (ms <= 0) return '⏰ Starting now';
+  if (ms <= 0) return '⏰ Starting soon…';
 
   var totalSec = Math.floor(ms / 1000);
   var d = Math.floor(totalSec / 86400);
   var h = Math.floor((totalSec % 86400) / 3600);
   var m = Math.floor((totalSec % 3600) / 60);
   var s = totalSec % 60;
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
-  var txt;
-  if (d > 0) txt = d + 'd ' + h + 'h ' + m + 'm';
-  else if (h > 0) txt = h + 'h ' + pad(m) + 'm ' + pad(s) + 's';
-  else txt = pad(m) + 'm ' + pad(s) + 's';
-  return '⏳ Starts in ' + txt;
+  // Same wording as the website.
+  if (d > 0) return '⏰ Starts in ' + d + 'd ' + h + 'h';
+  if (h > 0) return '⏰ Starts in ' + h + 'h ' + m + 'm';
+  return '⏰ Starts in ' + m + 'm ' + s + 's';
 }
 
 // Update every visible countdown span. One shared ticker updates all of them.
@@ -473,7 +564,7 @@ function _liveTickCountdowns() {
     // passed but which the teacher hasn't started yet stays "scheduled", so
     // every refresh re-rendered "Starting now" and triggered another refresh —
     // an endless ~1.2s polling loop of /hosting + /enrolled.
-    if (txt.indexOf('Starting now') !== -1 && !_liveStartRefreshed[iso]) {
+    if (txt.indexOf('Starting soon') !== -1 && !_liveStartRefreshed[iso]) {
       _liveStartRefreshed[iso] = true;
       needRefresh = true;
     }

@@ -47,6 +47,8 @@ contextBridge.exposeInMainWorld('electron', {
   // host views their own share full screen (prevents a "mirror tunnel" for
   // viewers when sharing the same monitor). Cleared on exit.
   setLiveShareFsProtect: (on) => ipcRenderer.invoke('live-share-fs:protect', !!on),
+  // Lesson content protection: block screen capture while a lesson is open.
+  setLessonProtect: (on) => ipcRenderer.invoke('lesson:protect', !!on),
   // Handshake: the mini-window announces it has loaded + is ready to receive
   // video/state; the main window listens and starts the WebRTC send + state push.
   livePipReady: () => ipcRenderer.send('live-pip:ready'),

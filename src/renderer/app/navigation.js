@@ -12,9 +12,11 @@ const navigationHistory = [];
 let currentPageIndex = -1;
 const MAX_HISTORY = 50; // Memory-efficient limit
 
-const appPages = ['dashboard','courses','course-detail','video','chat','ai','live','live-room','downloads','offline-downloads','profile','enrolled-detail','completed-videos','streak-history','achievements','parent-report','help','referral','orders','mall','rate-us','about','student-progress','coding'];
+const appPages = ['dashboard','courses','course-detail','video','chat','ai','live','live-room','downloads','offline-downloads','profile','enrolled-detail','completed-videos','streak-history','achievements','parent-report','help','referral','orders','mall','rate-us','about','student-progress','coding','weekly','sparks','certificates'];
 const authPages = ['login','signup'];
-const sidebarMap = { dashboard:'nav-dashboard', courses:'nav-courses', 'course-detail':'nav-courses', video:'nav-courses', chat:'nav-chat', ai:'nav-ai', live:'nav-live', 'live-room':'nav-live', downloads:'nav-downloads', 'offline-downloads':'nav-offline-downloads', profile:'nav-profile', 'enrolled-detail':'nav-dashboard', 'completed-videos':'nav-dashboard', 'streak-history':'nav-dashboard', 'achievements':'nav-dashboard', 'parent-report':'nav-profile', 'help':'nav-profile', 'referral':'nav-profile', 'orders':'nav-profile', 'mall':'nav-profile', 'rate-us':'nav-profile', 'about':'nav-profile', 'student-progress':'nav-profile','coding':'nav-coding' };
+// Sidebar highlight (same groups as the website classroom). Pages with no
+// sidebar item (profile, mall, orders, …) simply highlight nothing.
+const sidebarMap = { sparks:'nav-ai', weekly:'nav-dashboard', dashboard:'nav-dashboard', courses:'nav-courses', 'course-detail':'nav-courses', video:'nav-courses', live:'nav-live', 'live-room':'nav-live', downloads:'nav-downloads', 'offline-downloads':'nav-offline-downloads', 'enrolled-detail':'nav-dashboard', 'completed-videos':'nav-dashboard', 'streak-history':'nav-dashboard', 'achievements':'nav-dashboard', 'parent-report':'nav-parent-report', 'student-progress':'nav-student-progress', 'coding':'nav-coding' };
 
 function getCurrentPageContext() {
   const currentPage = getCurrentActivePage();
@@ -227,6 +229,14 @@ function _navigateInternal(page, addToHistory) {
     }
   } catch (e) {}
 
+  // Content protection: while a lesson is open, screen recorders/screenshots
+  // capture a black window (Windows/macOS). Off on every other page.
+  try {
+    if (window.electron && typeof window.electron.setLessonProtect === 'function') {
+      window.electron.setLessonProtect(page === 'video');
+    }
+  } catch (e) {}
+
   // Existing navigate logic (will be called from both navigate() and goBack())
   authPages.forEach(p => {
     const el = document.getElementById('page-' + p);
@@ -301,6 +311,11 @@ function _navigateInternal(page, addToHistory) {
   if (page === 'live' && typeof initLivePage === 'function') initLivePage();
   if (page === 'parent-report') loadParentReport();
   if (page === 'help') loadHelpPage();
+  if (page === 'weekly' && typeof loadWeeklyPage === 'function') loadWeeklyPage();
+  if (page === 'sparks' && typeof loadSparksPage === 'function') loadSparksPage();
+  if (page === 'certificates' && typeof loadCertificatesPage === 'function') loadCertificatesPage();
+  if (page === 'ai' && typeof aiInitPage === 'function') aiInitPage();
+  if (page === 'dashboard' && typeof ckLoadWeeklyTile === 'function') ckLoadWeeklyTile();
   if (page === 'referral') loadReferralPage();
   if (page === 'orders') loadOrdersPage();
   if (page === 'mall') loadMallPage();

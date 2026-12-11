@@ -159,26 +159,26 @@ function buildCourseCardHTML(c, i, opts) {
   var clickId = opts.onClickId != null ? opts.onClickId : c.id;
 
   return `
-    <div class="course-card hover-glow" style="background:#161B22; border:1px solid rgba(255,255,255,0.06); border-radius:20px; overflow:hidden; cursor:default; box-shadow:0 8px 24px rgba(0,0,0,0.3); transition:transform 0.25s, box-shadow 0.25s;">
-      <div style="aspect-ratio:16/9; background:${gradient}; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
-        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,0.4));z-index:2;"></div>
+    <div class="course-card hover-glow ck-cc" style="background:#161B22; border:1px solid rgba(255,255,255,0.07); border-radius:16px; overflow:hidden; cursor:default; box-shadow:0 8px 28px rgba(0,0,0,0.4); transition:transform 0.2s, box-shadow 0.2s;">
+      <div class="ck-cc-banner" style="aspect-ratio:16/9; background:${gradient}; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,0.5));z-index:2;"></div>
         ${headerContent}
       </div>
-      <div style="padding:18px;">
-        <h3 style="font-size:1.05rem; font-weight:800; color:#fff; margin-bottom:6px; line-height:1.3;">${sanitize(c.title)}</h3>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px; line-height:1.5; min-height:36px;">${sanitize(c.subtitle)}</p>
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+      <div class="ck-cc-body" style="padding:20px;">
+        <h3 class="ck-cc-title" style="font-size:1.07rem; font-weight:800; color:#fff; margin-bottom:6px; line-height:1.3;">${sanitize(c.title)}</h3>
+        <p class="ck-cc-sub" style="font-size:0.82rem; color:var(--muted); margin-bottom:12px; line-height:1.5; min-height:36px;">${sanitize(c.subtitle)}</p>
+        <div class="ck-cc-rate${hasRating ? '' : ' ck-cc-norate'}" style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
           <span style="display:flex;align-items:center;gap:4px;font-size:0.82rem;font-weight:700;color:#F59E0B;"><i class="fas fa-star"></i> ${ratingText}</span>
           <span style="font-size:0.72rem;color:#F59E0B;">${starsHTML}</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="ck-cc-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
           <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.65);"><i class="fas fa-book-open" style="font-size:0.6rem;opacity:0.7;"></i> ${lessonCount} Lessons</span>
           <span data-card-duration="${c.id}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.65);"><i class="fas fa-clock" style="font-size:0.6rem;opacity:0.7;"></i> ${durationLabel}</span>
           <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.65);"><i class="fas fa-user-graduate" style="font-size:0.6rem;opacity:0.7;"></i> ${studentCount} Students</span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button onclick="openCourseDetail('${clickId}')" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 22px ${accent}66'" onmouseleave="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px ${accent}44'" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,${accent},${accent}cc);color:#fff;font-size:0.82rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px ${accent}44;transition:transform 0.2s ease,box-shadow 0.2s ease;">Start Learning <i class="fas fa-arrow-right" style="font-size:0.65rem;"></i></button>
-          <span style="padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.7);">👑 Pro</span>
+        <div class="ck-cc-cta" style="display:flex;align-items:center;gap:8px;">
+          <button onclick="openCourseDetail('${clickId}')" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform='translateY(0)'" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,${accent},${accent}cc);color:#fff;font-size:0.84rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px ${accent}55;transition:transform 0.2s ease,box-shadow 0.2s ease;">Start Learning <i class="fas fa-arrow-right" style="font-size:0.8rem;"></i></button>
+          <span style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);font-size:0.74rem;font-weight:700;color:rgba(255,255,255,0.7);">👑 Pro</span>
         </div>
       </div>
     </div>`;
@@ -228,9 +228,9 @@ function renderCourseGrid(courses) {
   const grid = document.getElementById('courses-grid');
   if (!grid) return;
   if (!courses || courses.length === 0) {
-    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:60px 20px; background:rgba(255,255,255,0.02); border-radius:24px; border:1px solid rgba(255,255,255,0.05)">' +
-      '<i class="fas fa-search" style="font-size:3rem; color:var(--muted); margin-bottom:16px; display:block"></i>' +
-      '<p style="color:var(--muted); font-size:1.1rem; font-weight:600">No courses found</p>' +
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:56px 20px; background:rgba(255,255,255,0.03); border-radius:16px; border:1px solid rgba(255,255,255,0.1); color:#94a3b8;">' +
+      '<div style="font-size:3rem; line-height:1;">\uD83D\uDD0D</div>' +
+      '<div style="margin-top:8px; font-size:1rem; font-weight:600; color:#94a3b8;">No courses found</div>' +
       '</div>';
     return;
   }
@@ -552,10 +552,10 @@ function renderCourseDetailFromBackend(course) {
 
     // Lesson Videos header
     var lessonHeader = document.createElement('div');
-    lessonHeader.style.cssText = 'display:flex;align-items:center;gap:8px;padding:12px 16px 6px;';
+    lessonHeader.style.cssText = 'display:flex;align-items:center;gap:8px;padding:12px 4px 8px;';
     lessonHeader.innerHTML = '<i class="fas fa-play-circle" style="color:#a78bfa;font-size:0.8rem;"></i>' +
-      '<span style="font-size:0.8rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:0.5px;">Lesson Videos</span>' +
-      '<span style="font-size:0.68rem;color:var(--muted);margin-left:auto;">' + modLessons.length + ' lesson' + (modLessons.length > 1 ? 's' : '') + '</span>';
+      '<span style="font-size:0.75rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:0.025em;">Lesson Videos</span>' +
+      '<span style="font-size:0.6875rem;color:rgba(255,255,255,0.4);margin-left:auto;">' + modLessons.length + ' lesson' + (modLessons.length > 1 ? 's' : '') + '</span>';
     lessonsWrap.appendChild(lessonHeader);
 
     modLessons.forEach(function(lesson) {
@@ -614,13 +614,13 @@ function renderCourseDetailFromBackend(course) {
     var materials = mod.materials || [];
     if (materials.length > 0) {
       var matWrap = document.createElement('div');
-      matWrap.style.cssText = 'border-top:1px solid rgba(255,255,255,0.06);padding:12px 16px 8px;';
+      matWrap.style.cssText = 'border-top:1px solid rgba(255,255,255,0.06);padding:12px 0 0;margin-top:12px;';
 
       var matHeader = document.createElement('div');
-      matHeader.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:10px;';
+      matHeader.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:0 4px;';
       matHeader.innerHTML = '<i class="fas fa-book-open" style="color:#a78bfa;font-size:0.8rem;"></i>' +
-        '<span style="font-size:0.8rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:0.5px;">Study Material</span>' +
-        '<span style="font-size:0.68rem;color:var(--muted);margin-left:auto;">' + materials.length + ' file' + (materials.length > 1 ? 's' : '') + '</span>';
+        '<span style="font-size:0.75rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:0.025em;">Study Material</span>' +
+        '<span style="font-size:0.6875rem;color:rgba(255,255,255,0.4);margin-left:auto;">' + materials.length + ' file' + (materials.length > 1 ? 's' : '') + '</span>';
       matWrap.appendChild(matHeader);
 
       materials.forEach(function(mat) {
@@ -629,8 +629,8 @@ function renderCourseDetailFromBackend(course) {
         var iconColor = mat.fileType === 'ppt' ? '#f59e0b' : mat.fileType === 'image' ? '#3b82f6' : mat.fileType === 'doc' ? '#2563eb' : '#ef4444';
 
         var matItem = document.createElement('div');
-        matItem.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);margin-bottom:6px;transition:all 0.2s;' + (canAccess ? 'cursor:pointer;' : 'opacity:0.5;cursor:not-allowed;');
-        matItem.onmouseover = function() { if(canAccess) matItem.style.background='rgba(108,71,255,0.08)'; };
+        matItem.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);margin-bottom:6px;transition:all 0.2s;' + (canAccess ? 'cursor:pointer;' : 'opacity:0.5;cursor:not-allowed;');
+        matItem.onmouseover = function() { if(canAccess) matItem.style.background='rgba(139,92,246,0.08)'; };
         matItem.onmouseout = function() { matItem.style.background='rgba(255,255,255,0.02)'; };
 
         var fileUrl = mat.fileUrl || '';
@@ -643,15 +643,15 @@ function renderCourseDetailFromBackend(course) {
           var _u = fileUrl.replace(/'/g, "\\'");
           // Pass the STABLE material id so downloads are trackable (enables the
           // "already downloaded → disable" state, and re-signs the URL at click).
-          btnsHtml = '<button onclick="event.stopPropagation();viewStudyMaterial(\'' + matId + '\',\'' + _u + '\')" style="background:rgba(108,71,255,0.12);border:1px solid rgba(108,71,255,0.3);color:#a78bfa;border-radius:6px;padding:3px 8px;font-size:0.68rem;font-weight:600;cursor:pointer;white-space:nowrap;">View</button>' +
-            '<button id="matdl-' + matId + '" onclick="event.stopPropagation();downloadStudyMaterial(\'' + matId + '\',\'' + _u + '\',\'' + _t + '\',\'' + _mt + '\',\'' + _ct + '\')" style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#4ade80;border-radius:6px;padding:3px 8px;font-size:0.68rem;font-weight:600;cursor:pointer;white-space:nowrap;margin-left:4px;">Download</button>';
+          btnsHtml = '<button onclick="event.stopPropagation();viewStudyMaterial(\'' + matId + '\',\'' + _u + '\')" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;border-radius:6px;padding:2px 8px;font-size:0.6875rem;font-weight:600;cursor:pointer;white-space:nowrap;">View</button>' +
+            '<button id="matdl-' + matId + '" onclick="event.stopPropagation();downloadStudyMaterial(\'' + matId + '\',\'' + _u + '\',\'' + _t + '\',\'' + _mt + '\',\'' + _ct + '\')" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#4ade80;border-radius:6px;padding:2px 8px;font-size:0.6875rem;font-weight:600;cursor:pointer;white-space:nowrap;margin-left:4px;">Download</button>';
         } else {
           btnsHtml = '<i class="fas fa-lock" style="color:var(--muted);font-size:0.7rem;"></i>';
         }
 
         matItem.innerHTML =
           '<i class="fas ' + icon + '" style="color:' + iconColor + ';font-size:0.85rem;flex-shrink:0;width:20px;text-align:center;"></i>' +
-          '<span style="flex:1;font-size:0.8rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sanitize(mat.title) + '</span>' +
+          '<span style="flex:1;font-size:0.875rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sanitize(mat.title) + '</span>' +
           btnsHtml;
 
         matWrap.appendChild(matItem);

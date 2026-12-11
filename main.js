@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, desktopCapturer, session, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, desktopCapturer, session, screen, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -168,16 +168,24 @@ function createWindow() {
   mainWindow.on('show', _pipCloseOnReturn);
   mainWindow.on('restore', _pipCloseOnReturn);
 
-  // Allow opening DevTools with F12 / Ctrl+Shift+I so console errors (e.g. live
-  // class connection failures) can be diagnosed. Harmless in production too.
+  // DevTools (F12 / Ctrl+Shift+I): development builds only. In the installed
+  // app they are off (content protection) unless support runs the app with
+  // CK_DEVTOOLS=1 to diagnose a problem.
+  const allowDevTools = !app.isPackaged || process.env.CK_DEVTOOLS === '1';
   mainWindow.webContents.on('before-input-event', (event, input) => {
     const key = (input.key || '').toLowerCase();
-    if (input.type === 'keyDown' && (key === 'f12' ||
-        (input.control && input.shift && key === 'i'))) {
-      mainWindow.webContents.toggleDevTools();
-      event.preventDefault();
-    }
+    const wantsDevTools = input.type === 'keyDown' && (key === 'f12' ||
+        (input.control && input.shift && (key === 'i' || key === 'j' || key === 'c')));
+    if (!wantsDevTools) return;
+    event.preventDefault();
+    if (allowDevTools) mainWindow.webContents.toggleDevTools();
   });
+  if (!allowDevTools) {
+    // Close DevTools if anything opens them (e.g. a context-menu "Inspect").
+    mainWindow.webContents.on('devtools-opened', () => {
+      try { mainWindow.webContents.closeDevTools(); } catch {}
+    });
+  }
 
   mainWindow.loadFile(path.join(__dirname, 'src/renderer/login.html'));
 }
@@ -336,10 +344,26 @@ ipcMain.handle('live-pip:suppress', (event, suppressed) => {
 // viewers keep seeing the real shared content. Turned off again on exit. The
 // main window has no other content protection, so toggling it is side-effect
 // free.
-ipcMain.handle('live-share-fs:protect', (event, on) => {
+// Two independent reasons to hide the main window from screen capture: the live
+// share full-screen view, and an open lesson (content protection). The window is
+// protected while EITHER is on, so turning one off never cancels the other.
+const _captureProtect = { liveShare: false, lesson: false };
+function _applyCaptureProtect() {
   try {
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setContentProtection(!!on);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.setContentProtection(_captureProtect.liveShare || _captureProtect.lesson);
+    }
   } catch {}
+}
+ipcMain.handle('live-share-fs:protect', (event, on) => {
+  _captureProtect.liveShare = !!on;
+  _applyCaptureProtect();
+  return { success: true };
+});
+// Lesson page open → screen recorders and screenshots capture a black window.
+ipcMain.handle('lesson:protect', (event, on) => {
+  _captureProtect.lesson = !!on;
+  _applyCaptureProtect();
   return { success: true };
 });
 
@@ -783,6 +807,32 @@ function decryptBuffer(buffer, userId) {
   return Buffer.concat([decipher.update(encrypted), decipher.final()]);
 }
 
+// ── Offline HLS encryption (v2) ───────────────────────────────────────────────
+// Each HLS download gets its own random 256-bit key. The key is stored in the
+// meta file only after being encrypted by the operating system (safeStorage:
+// Windows DPAPI / macOS Keychain), so it works only for this OS user on this
+// computer. Copied files are useless elsewhere. Every segment is encrypted on
+// its own (AES-256-CBC, random IV prefix) so playback can still read segments
+// in any order. Playlists stay plain text (they hold no video).
+function _hlsKeyAvailable() {
+  try { return !!(safeStorage && safeStorage.isEncryptionAvailable()); } catch { return false; }
+}
+function _sealKey(rawKey) {
+  return safeStorage.encryptString(rawKey.toString('base64')).toString('base64');
+}
+function _openKey(sealed) {
+  return Buffer.from(safeStorage.decryptString(Buffer.from(sealed, 'base64')), 'base64');
+}
+function _encryptWithKey(buffer, key) {
+  const iv = crypto.randomBytes(16);
+  const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
+  return Buffer.concat([iv, cipher.update(buffer), cipher.final()]);
+}
+function _decryptWithKey(buffer, key) {
+  const decipher = crypto.createDecipheriv('aes-256-cbc', key, buffer.slice(0, 16));
+  return Buffer.concat([decipher.update(buffer.slice(16)), decipher.final()]);
+}
+
 function readMeta() {
   try {
     if (fs.existsSync(DOWNLOADS_META)) {
@@ -845,6 +895,8 @@ let contentServerPort = 0;
 let pendingServeBuffer = null;   // single-file (PDF / legacy)
 let pendingServeMime = null;
 let pendingHlsDir = null;        // per-lesson HLS directory for path-based serving
+let pendingHlsKey = null;        // v2: key for encrypted segments (null = plain files)
+let pendingHlsToken = null;      // random secret path part, new for each playback
 
 function startContentServer() {
   return new Promise((resolve) => {
@@ -854,7 +906,7 @@ function startContentServer() {
       const pathname = decodeURIComponent(url.pathname || '/');
 
       // ── HLS offline path-based serving ──────────────────────────────────
-      // Requests come in as /hls/<filename> (e.g. /hls/master.m3u8,
+      // Requests come in as /hls/<token>/<filename> (e.g. /hls/<token>/master.m3u8,
       // /hls/v0_seg0.m4s). Decrypt and serve the corresponding local file.
       if (pathname.startsWith('/hls/') && pendingHlsDir) {
         const filename = path.basename(pathname); // strip any sub-path traversal
@@ -862,12 +914,18 @@ function startContentServer() {
         if (!fs.existsSync(filePath)) {
           res.writeHead(404); res.end('Not found: ' + filename); return;
         }
+        // Only the player that got this session's secret path may read files.
+        const parts = pathname.split('/'); // ['', 'hls', '<token>', '<file>']
+        if (!pendingHlsToken || parts[2] !== pendingHlsToken) {
+          res.writeHead(403); res.end(); return;
+        }
         try {
-          // Files are stored as raw (not encrypted) because HLS needs random
-          // access to segments; the directory itself is in the app userData
-          // folder which is user-private.
-          const buf = fs.readFileSync(filePath);
+          // v2 downloads are encrypted per segment (see _encryptWithKey); older
+          // downloads are plain files and are served as-is.
           const ext = path.extname(filename).toLowerCase();
+          let buf = fs.readFileSync(filePath);
+          // v2: segments + init file are encrypted; playlists are plain.
+          if (pendingHlsKey && ext !== '.m3u8') buf = _decryptWithKey(buf, pendingHlsKey);
           const mime = ext === '.m3u8' ? 'application/vnd.apple.mpegurl'
             : (ext === '.m4s' || ext === '.mp4') ? 'video/mp4'
             : 'application/octet-stream';
@@ -1031,10 +1089,12 @@ ipcMain.handle('download-hls', async (event, { masterUrl, cookies, lessonId, tit
     }
     if (filesToDownload.length === 0) throw new Error('No segments found in variant playlist');
 
-    // 6. Download all segments
+    // 6. Download all segments — encrypted with a per-download key (v2) when the
+    //    OS key store is available; otherwise stored as before.
+    const segKey = _hlsKeyAvailable() ? crypto.randomBytes(32) : null;
     for (const f of filesToDownload) {
       const buf = await fetchHls(f.remoteUrl);
-      fs.writeFileSync(path.join(hlsDir, f.localName), buf);
+      fs.writeFileSync(path.join(hlsDir, f.localName), segKey ? _encryptWithKey(buf, segKey) : buf);
     }
 
     // 7. Write local variant playlist — replace remote segment references with
@@ -1086,6 +1146,7 @@ ipcMain.handle('download-hls', async (event, { masterUrl, cookies, lessonId, tit
       hlsDirName, expiresAt, downloadedAt: Date.now(),
       fileSize: totalSize, segmentCount: filesToDownload.length,
       mimeType: 'application/vnd.apple.mpegurl',
+      ...(segKey ? { enc: 'v2', encKey: _sealKey(segKey) } : {}),
     };
     writeMeta(meta);
     return { success: true, message: 'Downloaded successfully.' };
@@ -1192,11 +1253,19 @@ ipcMain.handle('play-download', async (event, { lessonId, type, userId }) => {
       if (!fs.existsSync(path.join(hlsDir, 'master.m3u8'))) {
         return { success: false, message: 'Download incomplete. Please re-download.' };
       }
+      // v2 downloads: unlock the segment key (only works for this OS user).
+      let hlsKey = null;
+      if (item.enc === 'v2' && item.encKey) {
+        try { hlsKey = _openKey(item.encKey); }
+        catch { return { success: false, message: 'This download cannot be opened on this computer. Please download it again.' }; }
+      }
       pendingHlsDir = hlsDir;
+      pendingHlsKey = hlsKey;
+      pendingHlsToken = crypto.randomBytes(16).toString('hex');
       const port = await startContentServer();
-      // Serve master.m3u8 via /hls/master.m3u8 — hls.js fetches segments
-      // from the same base path (/hls/<filename>) handled by the path-based server.
-      return { success: true, serveUrl: `http://127.0.0.1:${port}/hls/master.m3u8`, type: 'hls' };
+      // Serve master.m3u8 via /hls/<token>/master.m3u8 — hls.js fetches segments
+      // from the same base path (relative names) handled by the path-based server.
+      return { success: true, serveUrl: `http://127.0.0.1:${port}/hls/${pendingHlsToken}/master.m3u8`, type: 'hls' };
     }
 
     // ── Legacy single-file (PDF / old MP4) ───────────────────────────────

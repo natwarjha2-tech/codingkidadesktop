@@ -31,17 +31,27 @@ function _showWatchlistToast(message, isError) {
   toast._hideTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
 }
 
+// Same bookmark icon as the mobile app: outline = not saved, filled = saved.
+var _WL_ICON_OUTLINE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>';
+var _WL_ICON_FILLED = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>';
+
 function _updateSaveBtn(isSaved) {
   const btn = document.getElementById('save-download-btn');
   if (!btn) return;
   if (isSaved) {
-    btn.innerHTML = '<i class="fas fa-check"></i> Already Saved!';
+    btn.innerHTML = _WL_ICON_FILLED + ' Saved';
+    btn.title = 'Saved to your Watchlist';
     btn.disabled = true;
-    btn.style.opacity = '0.7';
+    btn.style.opacity = '1';
+    btn.style.color = '#a78bfa';
+    btn.style.borderColor = 'rgba(167,139,250,0.6)';
   } else {
-    btn.innerHTML = '<i class="fas fa-bookmark"></i> Save to Watchlist';
+    btn.innerHTML = _WL_ICON_OUTLINE + ' Save';
+    btn.title = 'Save to Watchlist';
     btn.disabled = false;
     btn.style.opacity = '1';
+    btn.style.color = '';
+    btn.style.borderColor = '';
   }
 }
 
@@ -162,8 +172,8 @@ function _renderWlList() {
     container.innerHTML =
       '<div class="wl-empty">' +
       '<div class="wl-empty-icon"><i class="fas fa-bookmark"></i></div>' +
-      '<h3 class="wl-empty-title">My Watchlist is empty</h3>' +
-      '<p class="wl-empty-desc">Save lessons you want to learn later and they\'ll appear here.</p>' +
+      '<h3 class="wl-empty-title">Your watchlist is empty</h3>' +
+      '<p class="wl-empty-desc">Open any lesson and tap <b>Save</b> under the video to bookmark it here for later.</p>' +
       '<button class="wl-empty-btn" onclick="navigate(\'courses\')"><i class="fas fa-compass"></i> Explore Courses</button>' +
       '</div>';
     return;
@@ -394,6 +404,27 @@ async function downloadOffline() {
   if (!masterUrl) {
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> Download Lesson'; btn.style.background = 'linear-gradient(135deg,#6c47ff,#ec4899)'; }
     alert('HLS stream not available for this lesson. Please try again after the video loads.');
+    return;
+  }
+
+  // Daily limit (3 videos a day): ask the server before downloading.
+  try {
+    var _tk = localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || '';
+    var _claim = await fetch(BASE_URL + '/api/downloads/claim', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, _tk ? { Authorization: 'Bearer ' + _tk } : {}),
+      body: JSON.stringify({ lessonId: lessonId, platform: 'desktop' }),
+    });
+    if (!_claim.ok) {
+      var _cd = {};
+      try { _cd = await _claim.json(); } catch (e) {}
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> Download Lesson'; btn.style.background = 'linear-gradient(135deg,#6c47ff,#ec4899)'; }
+      alert(_cd.message || 'Could not start the download. Please try again.');
+      return;
+    }
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-download"></i> Download Lesson'; btn.style.background = 'linear-gradient(135deg,#6c47ff,#ec4899)'; }
+    alert('Could not reach the server. Please check your internet and try again.');
     return;
   }
 

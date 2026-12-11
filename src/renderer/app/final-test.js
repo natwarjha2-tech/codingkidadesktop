@@ -70,7 +70,44 @@
       '.ft-cert-act{background:rgba(255,255,255,.1);border:none;color:#fff;cursor:pointer;padding:5px 11px;border-radius:7px;font-size:.78rem;font-weight:700;margin-right:6px}.ft-cert-act:hover{background:rgba(255,255,255,.2)}.ft-cert-act.wa{background:#25D366}.ft-cert-act.ok{background:rgba(34,197,94,.25);color:#22c55e;cursor:default}' +
       '.ft-dl-card{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:12px;background:#16213e;border:1px solid rgba(255,255,255,.08)}' +
       '.ft-dl-ico{width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,.15);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}' +
-      '.ft-name{width:100%;max-width:420px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#16213e;color:#fff;font-size:1.05rem;text-align:center;outline:none;margin:14px 0}';
+      '.ft-name{width:100%;max-width:420px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#16213e;color:#fff;font-size:1.05rem;text-align:center;outline:none;margin:14px 0}' +
+      /* ── Website parity overrides (final-test/[courseId]/page.tsx, FinalTestCard.tsx) ── */
+      '.ft-card{margin-top:14px;padding:20px;border-radius:16px;background:linear-gradient(to bottom right,rgba(139,92,246,.15),rgba(236,72,153,.05));border:1px solid rgba(167,139,250,.25)}' +
+      '.ft-card-head{gap:12px;margin-bottom:8px}.ft-card-icon{font-size:1.875rem;line-height:1}' +
+      '.ft-label{font-size:11px;font-weight:700;color:#c4b5fd;letter-spacing:.05em}.ft-title{font-size:16px;font-weight:800;color:#fff;margin-top:0}' +
+      '.ft-badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.10);color:#fff}' +
+      '.ft-badge.ok{background:rgba(16,185,129,.20);color:#6ee7b7}' +
+      '.ft-meta{font-size:14px;color:#94a3b8;margin:0 0 12px}.ft-lock{font-size:14px;color:#fcd34d}' +
+      '.ft-btn{background:linear-gradient(to right,#7c3aed,#ec4899);border:none;border-radius:12px;padding:10px 20px;color:#fff;font-weight:700;font-size:14px;cursor:pointer}' +
+      '.ft-btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.15);color:#fff}.ft-btn:disabled{opacity:.4}' +
+      '.ft-btn.green{background:#10b981;color:#052e16;font-weight:800}' +
+      '.ft-btn.amber{background:linear-gradient(to right,#fbbf24,#f97316);color:#431407;font-weight:800}' +
+      '#ft-overlay{background:#0f0f1a;overflow-y:auto}' +
+      '#ft-overlay .ft-wrap{max-width:768px;padding:8px 16px 0}' +
+      '.ft-top{padding:12px 16px;margin-bottom:16px;border-radius:16px;border:1px solid rgba(167,139,250,.20);background:#12121f;gap:8px}' +
+      '.ft-top .ft-h{font-size:16px;font-weight:700}' +
+      '.ft-timer{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.10);color:#fff}' +
+      '.ft-timer.low{background:rgba(239,68,68,.20);color:#fca5a5}' +
+      '.ft-x{background:transparent;border:1px solid rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700}' +
+      '.ft-bar{height:6px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden;margin-bottom:16px}.ft-bar i{height:6px;background:linear-gradient(to right,#8b5cf6,#ec4899);border-radius:0}' +
+      '.ft-body{padding:0 0 30px}' +
+      '.ft-qcard,.ft-rescard,.ft-cardbody{background:#161626;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:20px}' +
+      '.ft-rescard,.ft-cardbody{padding:24px}.ft-cardbody{flex:0 1 auto}' +
+      '.ft-q{font-size:18px;font-weight:700;line-height:1.55;margin-bottom:16px}' +
+      '.ft-opt{gap:12px;padding:12px 16px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);font-size:14px;color:#fff;text-align:left}' +
+      '.ft-opt:hover{border-color:rgba(167,139,250,.40)}.ft-opt.on{border-color:#a78bfa;background:rgba(139,92,246,.20)}' +
+      '.ft-letter{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.10);font-size:12px;font-weight:800}.ft-opt.on .ft-letter{background:rgba(255,255,255,.10);color:#fff}' +
+      '.ft-palette{gap:6px;margin-top:8px}.ft-dot{width:32px;height:32px;border-radius:8px;border:none;background:rgba(255,255,255,.10);color:#fff;font-size:12px;font-weight:700}' +
+      '.ft-dot.done{background:rgba(16,185,129,.30);border:none}.ft-dot.cur{outline:none;box-shadow:0 0 0 2px #a78bfa}' +
+      '.ft-nav{justify-content:space-between;border-top:none;margin-top:16px;padding:0 0 14px}.ft-nav button{flex:none}' +
+      '.ft-nav #ft-next{background:#7c3aed;padding:10px 20px}.ft-nav .ft-btn{padding:10px 20px}.ft-nav .ft-btn.green{padding:10px 20px}' +
+      '.ft-big{font-size:3rem;line-height:1}.ft-score{font-size:3rem;font-weight:800;line-height:1}' +
+      '.ft-rules{background:rgba(255,255,255,.05);border:none;border-radius:12px;padding:16px;margin:20px auto;max-width:448px;font-size:14px;line-height:28px;color:#fff}' +
+      '.ft-rev{border-radius:12px;padding:12px;margin-bottom:8px;font-size:14px}' +
+      '.ft-rev.ok{background:rgba(52,211,153,.05);border-color:rgba(52,211,153,.30)}.ft-rev.bad{background:rgba(248,113,113,.05);border-color:rgba(248,113,113,.30)}' +
+      '.ft-rev b{font-weight:700}.ft-rev div{font-size:14px;margin-top:0;color:#fff}' +
+      '.ft-attempt{gap:12px;padding:12px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.05);border:none}.ft-attempt:hover{background:rgba(255,255,255,.10)}' +
+      '.ft-name{max-width:384px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);font-size:18px;margin:16px auto 0}.ft-name:focus{border-color:#a78bfa}';
     document.head.appendChild(st);
   }
 
@@ -122,7 +159,7 @@
         action = '<div class="ft-btns"><button class="ft-btn" data-ft="cert" data-code="' + esc(s.certificate.code) + '">📜 View Certificate</button>' +
           '<button class="ft-btn ghost" data-ft="open">Practice</button></div>';
       } else if (s.pendingCertificate) {
-        action = '<button class="ft-btn" data-ft="claim">🎉 Passed — Get Certificate</button>';
+        action = '<button class="ft-btn amber" data-ft="claim">🎉 Passed — Get Certificate</button>';
       } else if (!s.unlocked) {
         action = '<div class="ft-lock">Complete all lessons to unlock (' + s.completedLessons + '/' + s.totalLessons + ' done)</div>';
       } else if (s.nextAttemptAt && !s.inProgress) {
@@ -156,7 +193,7 @@
         : '<button class="ft-btn" id="ft-start" style="padding:13px 30px;font-size:1rem">' + (s.inProgress ? '▶ Resume Test' : s.passed ? '🔁 Practice Again' : '▶ Start Final Test') + '</button>';
       var attemptsHtml = '';
       if (s.attempts && s.attempts.length) {
-        attemptsHtml = '<div style="max-width:520px;margin:6px auto 16px;text-align:left"><div class="ft-label" style="margin-bottom:8px">MY ATTEMPTS · CLICK TO REVIEW ANSWERS</div>' +
+        attemptsHtml = '<div style="max-width:448px;margin:16px auto;text-align:left"><div class="ft-label" style="margin-bottom:8px;color:#94a3b8">MY ATTEMPTS · CLICK TO REVIEW ANSWERS</div>' +
           s.attempts.map(function (a, i) {
             return '<div class="ft-attempt" data-attempt="' + esc(a.attemptId) + '"><div style="flex:1"><div style="color:#fff;font-weight:700">Attempt ' + (s.attempts.length - i) + ' · ' + a.percent + '%</div>' +
               '<div style="color:var(--muted);font-size:.78rem">' + a.score + '/' + a.total + ' correct · ' + esc(fmtDate(a.submittedAt)) + '</div></div>' +
@@ -165,9 +202,9 @@
       }
       w.innerHTML =
         '<div class="ft-top"><span class="ft-h">🎓 Final Test</span><button class="ft-x" id="ft-close"><i class="fas fa-times"></i> Close</button></div>' +
-        '<div class="ft-body ft-center"><div class="ft-big">🎓</div>' +
-        '<h2 style="color:#fff;margin:6px 0 4px">' + esc(s.courseTitle) + '</h2>' +
-        '<div style="color:#a78bfa;font-weight:700;font-size:.8rem;letter-spacing:.5px">FINAL COURSE TEST</div>' +
+        '<div class="ft-body ft-center ft-cardbody"><div class="ft-big" style="font-size:3.75rem">🎓</div>' +
+        '<h2 style="color:#fff;margin:8px 0 0;font-size:24px;font-weight:800">' + esc(s.courseTitle) + '</h2>' +
+        '<div style="color:#c4b5fd;font-weight:700;font-size:12px;letter-spacing:.05em">FINAL COURSE TEST</div>' +
         '<div class="ft-rules">❓ ' + s.totalQuestions + ' multiple-choice questions from every lesson<br>⏱ ' + s.timeLimitMin +
         ' minutes — submitted automatically when time ends<br>🎯 Score ' + s.passPercent + '% or more to pass and earn your certificate<br>🔁 Failed? You can retake it after 24 hours</div>' +
         (s.bestPercent !== null ? '<p style="color:var(--muted)">Attempts: ' + s.attemptsCount + ' · Best score: ' + s.bestPercent + '%</p>' : '') +
@@ -224,9 +261,9 @@
       '<div class="ft-top"><span class="ft-h">Question ' + (_ft.idx + 1) + '/' + n + '</span>' +
       '<span class="ft-timer" id="ft-timer">⏱ --:--</span><button class="ft-x" id="ft-leave">Leave</button></div>' +
       '<div class="ft-bar"><i style="width:' + (answered / n * 100) + '%"></i></div>' +
-      '<div class="ft-body"><div class="ft-q">' + esc(q.question) + '</div>' + opts +
-      '<div style="color:var(--muted);font-size:.8rem;margin-top:16px">' + answered + '/' + n + ' answered — jump to any question:</div>' +
-      '<div class="ft-palette">' + dots + '</div></div>' +
+      '<div class="ft-body"><div class="ft-qcard"><div class="ft-q">' + esc(q.question) + '</div>' + opts +
+      '<div style="color:#94a3b8;font-size:12px;margin-top:20px">' + answered + '/' + n + ' answered — jump to any question:</div>' +
+      '<div class="ft-palette">' + dots + '</div></div></div>' +
       '<div class="ft-nav"><button class="ft-btn ghost" id="ft-prev"' + (_ft.idx === 0 ? ' disabled' : '') + '>‹ Prev</button>' +
       (_ft.idx < n - 1 ? '<button class="ft-btn" id="ft-next">Next ›</button>' : '<button class="ft-btn green" id="ft-submit">✓ Submit</button>') + '</div>';
     tickTimer();
@@ -274,8 +311,8 @@
       var yours = it.selected !== null && it.selected !== undefined ? LETTERS[it.selected] + '. ' + esc(it.options[it.selected] || '') : 'Not answered';
       return '<div class="ft-rev ' + (it.correct ? 'ok' : 'bad') + '"><b>' + (it.correct ? '✅' : '❌') + ' ' + (i + 1) + '. ' + esc(it.question) + '</b>' +
         '<div>Your answer: ' + yours + '</div>' +
-        (it.answer !== null && !it.correct ? '<div style="color:#22c55e">Correct: ' + LETTERS[it.answer] + '. ' + esc(it.options[it.answer] || '') + '</div>' : '') +
-        (it.explanation && !it.correct ? '<div style="color:var(--muted)">' + esc(it.explanation) + '</div>' : '') + '</div>';
+        (it.answer !== null && !it.correct ? '<div style="color:#34d399">Correct: ' + LETTERS[it.answer] + '. ' + esc(it.options[it.answer] || '') + '</div>' : '') +
+        (it.explanation && !it.correct ? '<div style="color:#94a3b8">' + esc(it.explanation) + '</div>' : '') + '</div>';
     }).join('');
   }
 
@@ -286,10 +323,10 @@
     api('GET', '/api/final-test/review?attemptId=' + encodeURIComponent(attemptId)).then(function (d) {
       w.innerHTML =
         '<div class="ft-top"><span class="ft-h">Attempt review</span><button class="ft-x" id="ft-back"><i class="fas fa-arrow-left"></i> Back</button></div>' +
-        '<div class="ft-body"><div class="ft-center"><div class="ft-score" style="color:' + (d.passed ? '#22c55e' : '#f59e0b') + '">' + d.percent + '%</div>' +
+        '<div class="ft-body"><div class="ft-center ft-rescard"><div class="ft-score" style="color:' + (d.passed ? '#22c55e' : '#f59e0b') + '">' + d.percent + '%</div>' +
         '<h2 style="color:#fff;margin:4px 0">' + (d.passed ? 'Passed' : 'Not passed') + '</h2>' +
         '<p style="color:var(--muted)">' + d.score + '/' + d.total + ' correct · ' + esc(fmtDate(d.submittedAt)) + '</p></div>' +
-        '<h3 style="color:#a78bfa;font-size:.85rem;margin:20px 0 10px;text-transform:uppercase">Review</h3>' + reviewHtml(d.review) +
+        '<h3 style="color:#c4b5fd;font-weight:700;letter-spacing:.05em;font-size:12px;margin:20px 0 10px;text-transform:uppercase">Review</h3>' + reviewHtml(d.review) +
         (!d.answersRevealed ? '<p style="color:var(--muted);text-align:center">Correct answers are shown once you pass the test.</p>' : '') + '</div>';
       document.getElementById('ft-back').onclick = function () { openIntro(courseId); };
     }).catch(function (e) {
@@ -303,17 +340,17 @@
     var rev = reviewHtml(r.review);
     var action = r.passed
       ? (r.certificate ? '<button class="ft-btn" id="ft-view" data-code="' + esc(r.certificate.code) + '">📜 View Certificate</button>'
-        : r.needsCertificate ? '<button class="ft-btn" id="ft-claim">🎓 Get Your Certificate</button>' : '')
+        : r.needsCertificate ? '<button class="ft-btn amber" id="ft-claim" style="padding:12px 24px">🎓 Get Your Certificate</button>' : '')
       : '<p class="ft-lock">Revise the lessons you missed and try again' + (r.nextAttemptAt ? ' after ' + esc(fmtDate(r.nextAttemptAt)) : '') + '.</p>';
     w.innerHTML =
       '<div class="ft-top"><span class="ft-h">Result</span><button class="ft-x" id="ft-close"><i class="fas fa-times"></i> Close</button></div>' +
-      '<div class="ft-body"><div class="ft-center"><div class="ft-big">' + (r.passed ? '🎉' : '💪') + '</div>' +
+      '<div class="ft-body"><div class="ft-center ft-rescard"><div class="ft-big">' + (r.passed ? '🎉' : '💪') + '</div>' +
       '<div class="ft-score" style="color:' + (r.passed ? '#22c55e' : '#f59e0b') + '">' + r.percent + '%</div>' +
       '<h2 style="color:#fff;margin:4px 0">' + (r.passed ? 'You passed!' : 'Not passed yet') + '</h2>' +
       '<p style="color:var(--muted)">' + r.score + '/' + r.total + ' correct · pass mark ' + r.passPercent + '%' +
       (r.late ? '<br>Submitted after the time limit — answers were not counted.' : '') + (auto ? '<br>Time was up — submitted automatically.' : '') + '</p>' +
       action + '</div>' +
-      '<h3 style="color:#a78bfa;font-size:.85rem;margin:24px 0 10px;text-transform:uppercase">Review</h3>' + rev +
+      '<h3 style="color:#c4b5fd;font-weight:700;letter-spacing:.05em;font-size:12px;margin:24px 0 10px;text-transform:uppercase">Review</h3>' + rev +
       (!r.passed ? '<p style="color:var(--muted);text-align:center">Correct answers are shown once you pass.</p>' : '') + '</div>';
     document.getElementById('ft-close').onclick = closeOverlay;
     var v = document.getElementById('ft-view');
@@ -331,7 +368,7 @@
       '<div class="ft-body ft-center"><div class="ft-big">📜</div><h2 style="color:#fff">Name on your certificate</h2>' +
       '<p style="color:var(--muted)">Check the spelling — the certificate can’t be edited after it is issued.</p>' +
       '<input class="ft-name" id="ft-name" maxlength="60" placeholder="Full name" value="' + esc(suggested || '') + '"/><br>' +
-      '<button class="ft-btn" id="ft-issue" style="padding:12px 28px">Get Certificate</button></div>';
+      '<button class="ft-btn amber" id="ft-issue" style="padding:12px 28px;margin-top:16px">Get Certificate</button></div>';
     document.getElementById('ft-close').onclick = closeOverlay;
     document.getElementById('ft-issue').onclick = function () {
       var btn = this;

@@ -1,0 +1,95 @@
+/* ═══ Full-width classroom layout ═══════════════════════════════════════════
+   Pages use the whole window next to the sidebar, with the website classroom's
+   page spacing (24px left/right, 8px top, 40px bottom). Before this, most pages
+   sat in a centred 1000-1400px column, leaving empty bands on wide windows.
+   Loaded LAST so it wins over the per-page parity styles. Layout only: no colours
+   or content change. Full-screen pages (lesson player, live room, code editor,
+   Codo chat) keep their own layout. */
+
+/* No centred column: every page fills the available width. */
+.main-content > .page,
+.main-content .page {
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Website classroom spacing: main px-6 + page pt-2 + pb-10. */
+.main-content .page:not(#page-video):not(#page-live-room):not(#page-coding):not(#page-ai) {
+  padding: 8px 24px 40px !important;
+}
+
+/* Inner wrappers that capped the width. */
+.lv-wrap,
+#sparks-root,
+#page-parent-report > div:first-child {
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Emoji (🚀 🪙 🙋 ✨ …) must always render as emoji, not empty boxes. */
+body {
+  font-family: 'Inter', 'Segoe UI', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+/* Very wide windows: one more course column so cards keep the website's size
+   instead of stretching (website: 3 columns inside 1400px). */
+@media (min-width: 1700px) {
+  #page-courses #courses-grid { grid-template-columns: repeat(4, 1fr) !important; }
+}
+
+/* ═══ Sidebar: exact website classroom sizes (app/my/layout.tsx) ═══════════════
+   w-60 = 240px · logo 36px · nav px-3 py-4 · group gap 20px · item rounded-2xl,
+   px-2.5 py-2, gap-3, 0.92rem bold · icon tile 36px rounded-xl, icon 18px.
+   Selected item uses ITS OWN colour (like the website), not one purple/pink. */
+:root { --sidebar-width: 240px; }
+.sidebar { width: 240px; background: #1a1a2e; border-right: 1px solid rgba(255,255,255,0.07); padding: 0; }
+.sidebar-logo { gap: 10px; padding: 20px; font-size: 1.15rem; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.sidebar-logo img { width: 36px !important; height: 36px !important; border-radius: 12px !important; box-shadow: 0 0 0 1px rgba(255,255,255,0.15), 0 4px 14px rgba(168,85,247,0.35); transition: transform .2s; }
+.sidebar-logo:hover img { transform: rotate(6deg) scale(1.1); }
+.sidebar-nav { padding: 16px 12px; }
+.ck-nav-group { margin-top: 20px !important; }
+.ck-nav-group:first-child { margin-top: 0 !important; }
+.ck-nav-group-title { margin-bottom: 8px !important; padding: 0 12px !important; font-size: 10px !important; font-weight: 800 !important; letter-spacing: 0.15em !important; color: #64748b !important; }
+
+#nav-dashboard { --c: #8b5cf6; } #nav-courses { --c: #3b82f6; } #nav-coding { --c: #10b981; } #nav-live { --c: #ef4444; }
+#nav-parent-report { --c: #f59e0b; } #nav-student-progress { --c: #06b6d4; } #nav-offline-downloads { --c: #22c55e; } #nav-downloads { --c: #a855f7; }
+
+.sidebar-nav .nav-item {
+  position: relative; gap: 12px; margin: 0 0 4px; padding: 8px 10px; border-radius: 16px;
+  font-size: 0.92rem; font-weight: 700; color: #94a3b8; box-shadow: none; transition: all .2s;
+}
+.sidebar-nav .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); transform: translateX(4px); box-shadow: none; }
+.sidebar-nav .nav-item.active {
+  color: #fff; transform: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 20%, transparent), color-mix(in srgb, var(--c) 5%, transparent));
+  box-shadow: inset 3px 0 0 var(--c), 0 4px 18px color-mix(in srgb, var(--c) 13%, transparent);
+}
+/* the small glowing dot at the right of the selected item */
+.sidebar-nav .nav-item.active::after {
+  content: ''; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 8px var(--c);
+}
+.sidebar-nav .nav-item .ck-nav-ic { width: 36px; height: 36px; min-width: 36px; border-radius: 12px; font-size: 18px; }
+.sidebar-nav .nav-item .ck-nav-ic i { width: auto; font-size: 18px; color: inherit !important; filter: none !important; transform: none !important; }
+.sidebar-nav .nav-item:hover .ck-nav-ic { transform: translateY(-2px) rotate(-6deg) scale(1.1); }
+.sidebar-nav .nav-item.active .ck-nav-ic {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 67%, transparent)) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c) 40%, transparent) !important;
+}
+
+/* Bright dashboard look (website "Sunny Classroom" sidebar): selected item in its own colour too. */
+.app:has(#page-dashboard.active) .sidebar { border-right: 2px solid #EDE9FE !important; }
+.app:has(#page-dashboard.active) .sidebar .nav-item { color: #4B5563 !important; }
+.app:has(#page-dashboard.active) .sidebar .nav-item.active::after { display: none; }
+.app:has(#page-dashboard.active) .sidebar .nav-item.active {
+  color: #1E1B4B !important; font-weight: 900;
+  background: color-mix(in srgb, var(--c) 9%, transparent) !important;
+  box-shadow: inset 4px 0 0 var(--c) !important;
+}
+.app:has(#page-dashboard.active) .sidebar .nav-item.active .ck-nav-ic {
+  background: var(--c) !important; color: #fff !important;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 60%, transparent) !important;
+}
