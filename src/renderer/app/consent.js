@@ -76,11 +76,15 @@ function ckAgeFromDob(raw) {
   return age;
 }
 
+/** Youngest age CodingKida accepts (Class 1 and above). Same rule as the server. */
+var CK_MIN_STUDENT_AGE = 6;
+
 function ckValidateDob(raw) {
   var age = ckAgeFromDob(raw);
   if (age === null) return 'Enter your date of birth.';
   if (age < 0) return "The date of birth can't be in the future.";
-  if (age < 3 || age > 100) return 'Please check the date of birth.';
+  if (age < CK_MIN_STUDENT_AGE) return 'CodingKida is for students aged ' + CK_MIN_STUDENT_AGE + ' and above. Please check the date of birth.';
+  if (age > 100) return 'Please check the date of birth.';
   return null;
 }
 

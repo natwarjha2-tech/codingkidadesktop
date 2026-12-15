@@ -702,7 +702,7 @@
         <div class="ckh-content">
           <div class="ckh-badge ckh-static" id="ckh-badge">
             <i class="fas fa-graduation-cap" style="font-size:0.62rem;"></i>
-            For Class 4–12
+            For Class 1–12
           </div>
           <div class="ckh-heading-wrap ckh-static" id="ckh-heading-wrap" aria-label="Explore. Learn. Create.">
             <h1 class="ckh-h1">
@@ -711,7 +711,7 @@
           </div>
           <p class="ckh-sub ckh-static" id="ckh-sub">Your coding journey starts here 🚀</p>
           <p class="ckh-desc ckh-static" id="ckh-desc">
-            Interactive courses designed for curious minds from Class 4–12.
+            Interactive courses designed for curious minds from Class 1–12.
           </p>
           <div class="ckh-pills">
             <span class="ckh-pill ckh-static" id="ckh-pill-1">
@@ -1055,10 +1055,11 @@
               </div>
             </div>
             <div id="vp-doubts" class="vp-tab-panel">
-              <div class="tab-card-title" style="margin-bottom:12px;"><i class="fas fa-comments"></i> AskNow <span id="vp-doubts-role" style="font-size:0.72rem;font-weight:600;color:var(--muted);"></span></div>
+              <div class="tab-card-title" style="margin-bottom:12px;"><i class="fas fa-comments"></i> AskNow <span id="vp-doubts-role" style="font-size:0.72rem;font-weight:600;color:var(--muted);"></span> <button type="button" class="ckm-hidden-link" style="display:none;margin-left:10px;" onclick="ckmOpenHiddenUsers()"></button></div>
               <div class="vp-ai-messages" id="vp-doubts-messages" style="padding:0;gap:12px;display:flex;flex-direction:column;margin-bottom:12px;min-height:120px;">
                 <div id="vp-doubts-empty" style="color:var(--muted);font-size:0.85rem;text-align:center;padding:20px 0;">Ask a question about this lesson. Codo answers instantly from your course material, and your instructor can add more. Everyone enrolled can see the discussion.</div>
               </div>
+              <div id="vp-doubts-rules" style="padding-top:12px;border-top:1px solid var(--border);"></div>
               <div class="vp-ai-input" style="padding:12px 0 0 0;border-top:1px solid var(--border);display:flex;gap:8px;">
                 <input type="text" id="vp-doubts-input" placeholder="Ask Codo a question about this lesson..." style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:#fff;font-size:0.88rem;outline:none;" onkeydown="if(event.key==='Enter') sendLessonChat()"/>
                 <button class="btn btn-primary btn-sm" onclick="sendLessonChat()" style="padding:8px 14px;"><i class="fas fa-paper-plane"></i></button>
@@ -1360,7 +1361,7 @@
 
           <!-- Chat panel (teacher + students) -->
           <div id="lr-chat" class="lr-chat">
-            <div class="lr-chat-head"><i class="fas fa-comments"></i> Class Chat</div>
+            <div class="lr-chat-head"><i class="fas fa-comments"></i> Class Chat <button type="button" class="ckm-hidden-link" style="display:none;" onclick="ckmOpenHiddenUsers()"></button></div>
             <div id="lr-chat-messages" class="lr-chat-messages"></div>
             <!-- Emoji picker popover (Phase 5) — hidden until the 😊 button is
                  clicked. Populated by live-room-chat.js from the local
@@ -1369,6 +1370,7 @@
               <div id="lr-emoji-tabs" class="lr-emoji-tabs"></div>
               <div id="lr-emoji-grid" class="lr-emoji-grid"></div>
             </div>
+            <div id="lr-chat-rules" style="padding:0 10px;"></div>
             <div class="lr-chat-input">
               <button id="lr-emoji-btn" class="lr-emoji-btn" type="button" title="Emoji"><i class="far fa-smile"></i></button>
               <input id="lr-chat-text" type="text" placeholder="Type a message…" maxlength="4000" autocomplete="off"/>
@@ -2654,6 +2656,7 @@
 <script src="app/lesson-tabs.js"></script>
 <script src="app/ai-chat.js"></script>
 <script src="app/lesson-chat.js"></script>
+<script src="app/chat-moderation.js"></script>
 <script src="app/live.js"></script>
 <script src="app/live-recordings.js"></script>
 <script src="app/live-room.js"></script>

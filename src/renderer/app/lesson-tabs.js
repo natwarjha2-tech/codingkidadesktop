@@ -493,10 +493,13 @@ async function submitExerciseAnswer(exIndex) {
           }
         }
       } else {
-        result.style.color = '#22c55e';
-        result.innerHTML = '<i class="fas fa-check-circle"></i> Solution submitted!';
+        // Not graded (e.g. 503 AI_UNAVAILABLE "checker busy"): show the server's
+        // message in amber; nothing was saved, so the same answer can be resent.
+        var notGradedMsg = sanitize(data.message || "Couldn't check your answer right now. Please try again in a minute.");
+        result.style.color = '#f59e0b';
+        result.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + notGradedMsg;
         var codingOutput2 = document.getElementById('coding-output-' + idx);
-        if (codingOutput2) codingOutput2.innerHTML = '<span class="coding-output-success"><i class="fas fa-check-circle"></i> Solution submitted!</span>';
+        if (codingOutput2) codingOutput2.innerHTML = '<span class="coding-output-error"><i class="fas fa-exclamation-triangle"></i> ' + notGradedMsg + '</span>';
       }
     } else {
       // No server validation possible — mark as submitted
@@ -504,8 +507,9 @@ async function submitExerciseAnswer(exIndex) {
       result.innerHTML = '<i class="fas fa-check-circle"></i> Solution submitted!';
     }
   } catch {
-    result.style.color = '#22c55e';
-    result.innerHTML = '<i class="fas fa-check-circle"></i> Solution submitted!';
+    // Network error / timeout / non-JSON gateway reply (e.g. 504): not graded.
+    result.style.color = '#f59e0b';
+    result.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + "Couldn't check your answer right now. Please try again in a minute.";
   }
 
   // Show exercise rank

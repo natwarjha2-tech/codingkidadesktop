@@ -3606,3 +3606,38 @@ body {
 .lrec-item-processing .lv-rec-label { font-weight: 600; color: #94a3b8; }
 .lv-rec-sub { font-size: 0.75rem; color: #94a3b8; }
 .lrec-item-processing .lv-rec-sub { color: #64748b; }
+
+/* ── Chat report / hide / rules notice (app/chat-moderation.js) ───────────── */
+[data-ckm-hidden="1"] { display: none !important; }
+.ckm-trigger {
+  flex: 0 0 auto; background: transparent; border: none; color: var(--muted);
+  font-size: 0.95rem; line-height: 1; cursor: pointer; padding: 0 4px; border-radius: 6px;
+}
+.ckm-trigger:hover { color: #fff; background: rgba(255,255,255,0.1); }
+/* In the live chat the ⋮ appears on hover, like the react button. */
+.lr-msg .ckm-trigger { opacity: 0; transition: opacity 0.15s ease; }
+.lr-msg:hover .ckm-trigger { opacity: 0.85; }
+.lr-msg-bubble.ckm-removed { font-style: italic; opacity: 0.6; }
+.ckm-hidden-link { background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; margin-left: auto; }
+.ckm-hidden-link:hover { color: #fff; }
+
+.ckm-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ckm-sheet { width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; background: #16162a; border: 1px solid var(--border); border-radius: 16px; padding: 18px; color: #fff; }
+.ckm-title { font-size: 0.92rem; font-weight: 700; margin: 0 0 10px; }
+.ckm-text { font-size: 0.85rem; margin: 0 0 12px; line-height: 1.5; }
+.ckm-hint { font-size: 0.72rem; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+.ckm-err { font-size: 0.75rem; color: #fbbf24; margin: 8px 0 0; }
+.ckm-row { display: block; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid var(--border); color: #fff; font-size: 0.88rem; font-weight: 600; padding: 12px 0; cursor: pointer; }
+.ckm-row:hover { background: rgba(255,255,255,0.05); }
+.ckm-reason { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; }
+.ckm-note { width: 100%; box-sizing: border-box; margin-top: 8px; min-height: 72px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; resize: none; outline: none; }
+.ckm-primary { width: 100%; margin-top: 12px; background: var(--primary); border: none; border-radius: 10px; padding: 11px; color: #fff; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.ckm-primary:disabled { opacity: 0.5; cursor: default; }
+.ckm-cancel { display: block; width: 100%; background: none; border: none; color: var(--muted); font-size: 0.85rem; font-weight: 600; padding: 10px 0 0; cursor: pointer; }
+.ckm-hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.85rem; }
+.ckm-show { background: none; border: none; color: #a78bfa; font-weight: 700; cursor: pointer; }
+
+.ckm-notice { margin: 0 0 10px; padding: 10px 12px; background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.30); border-radius: 10px; font-size: 0.74rem; color: rgba(255,255,255,0.85); line-height: 1.5; }
+.ckm-notice-title { font-weight: 700; color: #bae6fd; margin-bottom: 4px; }
+.ckm-notice ul { margin: 0; padding-left: 16px; }
+.ckm-notice-btn { margin-top: 8px; background: rgba(56,189,248,0.25); border: none; border-radius: 8px; color: #e0f2fe; font-weight: 700; font-size: 0.74rem; padding: 5px 12px; cursor: pointer; }

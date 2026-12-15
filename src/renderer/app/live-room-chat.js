@@ -63,6 +63,8 @@ function lrcStart() {
   _lrcClearMessages();
   _lrcRenderReactionBar();
   _lrcWireInput();
+  ckmShowRules('lr-chat-rules');
+  ckmLoadBlocks();
 
   // Subscribe to incoming chat + reaction data messages (real-time).
   try {
@@ -631,6 +633,9 @@ function _lrcRenderMessage(m) {
   var wrap = document.createElement('div');
   wrap.className = 'lr-msg' + (mine ? ' mine' : '') + (isTeacher ? ' teacher' : '');
   wrap.setAttribute('data-mid', m.id); // anchor for per-message reactions (P6)
+  // Lets chat-moderation.js hide this row if the sender is hidden or the message was reported.
+  wrap.setAttribute('data-ckm-sender', m.senderId || '');
+  wrap.setAttribute('data-ckm-mid', m.id);
 
   var who = (typeof sanitize === 'function' ? sanitize(m.senderName || 'User') : (m.senderName || 'User'))
     + (isTeacher ? ' · Teacher' : '');
@@ -648,7 +653,7 @@ function _lrcRenderMessage(m) {
   wrap.innerHTML =
     '<div class="lr-msg-who">' + who + timeHtml + '</div>' +
     '<div class="lr-msg-row">' +
-      '<div class="lr-msg-bubble">' + text + '</div>' +
+      '<div class="lr-msg-bubble' + (m.removed ? ' ckm-removed' : '') + '">' + text + '</div>' +
       '<button type="button" class="lr-msg-react-trigger" title="React" aria-label="React">🙂</button>' +
     '</div>' +
     '<div class="lr-msg-reactions" style="display:none"></div>';
@@ -661,6 +666,14 @@ function _lrcRenderMessage(m) {
       _lrcOpenMsgReactPicker(m.id, trigger);
     };
   }
+
+  // ⋮ (report / hide) on other people's messages: not your own, not system lines, not one support
+  // removed. The teacher can be reported but not hidden.
+  if (!mine && !m.removed && m.messageType !== 'SYSTEM') {
+    var rowEl = wrap.querySelector('.lr-msg-row');
+    if (rowEl) rowEl.appendChild(ckmMenuButton('live', m, !isTeacher));
+  }
+  ckmApplyOne(wrap);
 
   box.appendChild(wrap);
   box.scrollTop = box.scrollHeight;

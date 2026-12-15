@@ -38,6 +38,9 @@ function _renderChatMessage(m) {
 
   var wrap = document.createElement('div');
   wrap.style.cssText = 'display:flex;gap:10px;align-items:flex-start;' + (mine ? 'flex-direction:row-reverse;' : '');
+  // Lets chat-moderation.js hide this row if the sender is hidden or the message was reported.
+  wrap.setAttribute('data-ckm-sender', m.senderId || '');
+  wrap.setAttribute('data-ckm-mid', m.id);
 
   var avatarBg = isAi
     ? 'linear-gradient(135deg,#60a5fa,#a78bfa)'   // Codo AI = blue/violet
@@ -71,9 +74,18 @@ function _renderChatMessage(m) {
   wrap.innerHTML =
     '<div style="width:30px;height:30px;border-radius:50%;background:' + avatarBg + ';display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;">' + avatarInner + '</div>' +
     '<div style="max-width:78%;">' +
-      '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);margin-bottom:2px;' + (mine ? 'text-align:right;' : '') + '">' + who + '</div>' +
-      '<div style="background:' + bubbleBg + ';border:1px solid ' + bubbleBorder + ';border-radius:' + radius + ';padding:10px 16px;font-size:14px;color:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;">' + sanitize(m.text) + expertBtnHtml + '</div>' +
+      // Mentor's look (11px name line, 14px white text) + the ⋮ menu slot and the "removed" style.
+      '<div data-ckm-who style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);margin-bottom:2px;display:flex;align-items:center;gap:6px;' + (mine ? 'justify-content:flex-end;' : '') + '"><span>' + who + '</span></div>' +
+      '<div style="background:' + bubbleBg + ';border:1px solid ' + bubbleBorder + ';border-radius:' + radius + ';padding:10px 16px;font-size:14px;color:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;' + (m.removed ? 'font-style:italic;opacity:0.6;' : '') + '">' + sanitize(m.text) + expertBtnHtml + '</div>' +
     '</div>';
+
+  // ⋮ (report / hide) on other people's messages: not your own, not Codo's, not one support removed.
+  // The instructor can be reported but not hidden.
+  if (!mine && !isAi && !m.removed) {
+    var whoEl = wrap.querySelector('[data-ckm-who]');
+    if (whoEl) whoEl.appendChild(ckmMenuButton('lesson', m, !isInstructor));
+  }
+  ckmApplyOne(wrap);
 
   messages.appendChild(wrap);
   var vpCenter = messages.closest('.vp-center');
@@ -136,6 +148,9 @@ async function initLessonChat(lessonId) {
 
   var token = _chatToken();
   if (!token) return;
+
+  ckmShowRules('vp-doubts-rules');
+  ckmLoadBlocks();
 
   try {
     var res = await fetch(BASE_URL + '/api/lesson-chat?lessonId=' + encodeURIComponent(lessonId), {
