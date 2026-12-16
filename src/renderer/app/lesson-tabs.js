@@ -1,6 +1,6 @@
 /**
  * CodingKida Desktop — Lesson Tab Renderers
- * Notes, Quiz, Exercise, Weekly Streak, and Homework tab rendering.
+ * Notes, Quiz, Exercise and Weekly Streak tab rendering.
  */
 
 // ============================================================

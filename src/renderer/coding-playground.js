@@ -906,11 +906,6 @@ function codingPgSubmit() {
           if (award.awarded) {
             var toast = '<div style="margin-top:10px;padding:10px 14px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;font-size:0.82rem;color:#22c55e;font-weight:600;">🎉 +' + award.points + ' points | +' + award.coins + ' coins earned!</div>';
             if (outputEl) outputEl.innerHTML += toast;
-            // Show streak bonus toast if earned
-            if (award.streakBonus) {
-              var streakToast = '<div style="margin-top:6px;padding:10px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;font-size:0.82rem;color:#fbbf24;font-weight:600;">🔥 7-Day Streak Complete! +10 bonus coins awarded!</div>';
-              if (outputEl) outputEl.innerHTML += streakToast;
-            }
           }
 
           // Submit to leaderboard (non-blocking). Pass lesson/course context so
@@ -1457,7 +1452,6 @@ function codingScoreAward(problemId, problemTitle, difficulty, language) {
   if (!data.totalPoints) data.totalPoints = 0;
   if (!data.totalCoins) data.totalCoins = 0;
   if (!data.submissionCalendar) data.submissionCalendar = {};
-  if (!data.streakRewards) data.streakRewards = [];
 
   // Check if already solved
   var alreadySolved = data.solvedProblems.find(function(p) { return p.problemId === problemId; });
@@ -1484,93 +1478,20 @@ function codingScoreAward(problemId, problemTitle, difficulty, language) {
   var today = new Date().toISOString().split('T')[0];
   data.submissionCalendar[today] = (data.submissionCalendar[today] || 0) + 1;
 
-  // Check 7-day streak and award bonus
-  var streakBonus = _pgCheckStreakBonus(data);
-
   codingScoreSave(data);
 
-  // Award coins on server (non-blocking)
+  // Coins on the server (non-blocking). The server decides the points and coins from the
+  // problem's difficulty; "My Own" problems are not on the server and get nothing there.
   var token = localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || '';
-  if (token) {
+  if (token && String(problemId).indexOf('my-') !== 0) {
     fetch(BASE_URL + '/api/coding-score/earn', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body: JSON.stringify({ problemId: problemId, problemTitle: problemTitle, difficulty: difficulty, points: points, coins: coins }),
+      body: JSON.stringify({ problemId: problemId }),
     }).catch(function() {});
-
-    // Award streak bonus on server if earned
-    if (streakBonus) {
-      fetch(BASE_URL + '/api/coding-score/earn', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ problemId: 'streak_bonus_' + today, problemTitle: '7-Day Streak Bonus', difficulty: 'streak', points: 0, coins: 10 }),
-      }).catch(function() {});
-    }
   }
 
-  return { awarded: true, points: points, coins: coins, streakBonus: streakBonus };
-}
-
-/**
- * Check if user has completed a 7-day streak and award 10 bonus coins
- * Returns true if bonus was awarded, false otherwise
- */
-function _pgCheckStreakBonus(data) {
-  var calendar = data.submissionCalendar || {};
-  var today = new Date();
-  var streak = 0;
-
-  // Count consecutive days backwards from today
-  for (var d = 0; d < 30; d++) {
-    var checkDate = new Date(today);
-    checkDate.setDate(checkDate.getDate() - d);
-    var key = checkDate.toISOString().split('T')[0];
-    if (calendar[key] && calendar[key] > 0) {
-      streak++;
-    } else {
-      break;
-    }
-  }
-
-  // If streak is exactly 7 (or multiple of 7), check if already rewarded
-  if (streak >= 7 && streak % 7 === 0) {
-    var streakEndDate = today.toISOString().split('T')[0];
-    var streakStartDate = new Date(today);
-    streakStartDate.setDate(streakStartDate.getDate() - 6);
-    var streakKey = streakStartDate.toISOString().split('T')[0] + '_to_' + streakEndDate;
-
-    if (!data.streakRewards) data.streakRewards = [];
-    if (data.streakRewards.indexOf(streakKey) === -1) {
-      // Award 10 bonus coins
-      data.streakRewards.push(streakKey);
-      data.totalCoins += 10;
-      return true;
-    }
-  }
-
-  return false;
-}
-
-/**
- * Get current streak count (consecutive days with submissions)
- */
-function _pgGetCurrentStreak() {
-  var data = codingScoreGet();
-  var calendar = data.submissionCalendar || {};
-  var today = new Date();
-  var streak = 0;
-
-  for (var d = 0; d < 365; d++) {
-    var checkDate = new Date(today);
-    checkDate.setDate(checkDate.getDate() - d);
-    var key = checkDate.toISOString().split('T')[0];
-    if (calendar[key] && calendar[key] > 0) {
-      streak++;
-    } else {
-      break;
-    }
-  }
-  return streak;
+  return { awarded: true, points: points, coins: coins };
 }
 
 /**
@@ -1593,28 +1514,6 @@ function codingPgRenderScore() {
   html += '  <div style="font-size:1.8rem;font-weight:800;color:var(--ce-text);">' + totalPoints + '</div>';
   html += '  <div style="font-size:0.72rem;color:#a78bfa;font-weight:600;margin-bottom:8px;">Total Points</div>';
   html += '  <div style="font-size:0.9rem;color:#fbbf24;font-weight:700;">🪙 ' + totalCoins + ' coins earned</div>';
-  html += '</div>';
-
-  // 7-Day Streak Card
-  var currentStreak = _pgGetCurrentStreak();
-  var streakProgress = Math.min(currentStreak, 7);
-  html += '<div style="margin:0 4px 12px;padding:12px 14px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:12px;">';
-  html += '  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">';
-  html += '    <span style="font-size:0.78rem;font-weight:700;color:#fbbf24;display:flex;align-items:center;gap:5px;">🔥 Current Streak: ' + currentStreak + ' day' + (currentStreak !== 1 ? 's' : '') + '</span>';
-  if (currentStreak >= 7) {
-    html += '    <span style="font-size:0.65rem;font-weight:700;color:#22c55e;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:8px;">✅ Streak Active!</span>';
-  } else {
-    html += '    <span style="font-size:0.65rem;color:#94a3b8;">' + (7 - streakProgress) + ' more to bonus</span>';
-  }
-  html += '  </div>';
-  // Streak progress bar (7 dots)
-  html += '  <div style="display:flex;gap:4px;align-items:center;">';
-  for (var sd = 0; sd < 7; sd++) {
-    var filled = sd < streakProgress;
-    html += '<div style="flex:1;height:6px;border-radius:3px;background:' + (filled ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'rgba(255,255,255,0.08)') + ';"></div>';
-  }
-  html += '  </div>';
-  html += '  <div style="font-size:0.65rem;color:#94a3b8;margin-top:6px;">Complete 7 consecutive days → +10 bonus coins 🪙</div>';
   html += '</div>';
 
   // Submission Heatmap

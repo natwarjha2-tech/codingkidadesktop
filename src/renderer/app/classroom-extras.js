@@ -1,7 +1,5 @@
 // Classroom extras — same as the website classroom:
 //   • My Certificates page      (GET /api/certificates)
-//   • Homework page             (GET /api/student/progress + /api/homework?lessonId=)
-//   • Lesson "🏠 Homework" tab  (GET /api/homework?lessonId=)
 //   • Lesson 🏆 leaderboard     (GET /api/leaderboard/lesson?lessonId=&type=quiz|exercise)
 (function () {
   function token() { return localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || ''; }

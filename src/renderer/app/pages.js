@@ -2,7 +2,7 @@
  * CodingKida Desktop — Page Functions
  * All remaining page-level functions: enrolled detail, completed videos, streak history,
  * parent report, network diagnostics, orders, mall, rate us, help, referral, sharing,
- * achievements, student progress, homework, and lesson rating.
+ * achievements, student progress, and lesson rating.
  */
 
 // Format remaining course time (seconds) into a kid-friendly label.
@@ -2749,15 +2749,12 @@ function _renderStudentProgress(data) {
         var achieveBadge = lesson.achievements.length > 0
           ? lesson.achievements.map(function(a) { return '<span style="font-size:0.68rem;padding:2px 8px;border-radius:6px;background:rgba(251,191,36,0.15);color:#fbbf24;">' + (a.badgeType === 'super-master' ? '🏆' : a.badgeType === 'master' ? '🥈' : '⭐') + '</span>'; }).join('')
           : '';
-        var hwBadge = lesson.homeworkCount > 0
-          ? '<span style="font-size:0.68rem;padding:2px 8px;border-radius:6px;background:rgba(236,72,153,0.15);color:#ec4899;">HW: ' + lesson.homeworkCount + '</span>'
-          : '';
 
         coursesHtml += '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;margin-bottom:6px;">' +
           '<i class="fas ' + (lesson.completed ? 'fa-check-circle' : 'fa-circle') + '" style="color:' + (lesson.completed ? '#22c55e' : 'rgba(255,255,255,0.2)') + ';font-size:0.8rem;flex-shrink:0;"></i>' +
           '<div style="flex:1;min-width:0;">' +
           '<div style="font-size:0.82rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sanitize(lesson.title) + '</div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' + quizBadge + exerciseBadge + hwBadge + achieveBadge + '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' + quizBadge + exerciseBadge + achieveBadge + '</div>' +
           '</div>' +
           '</div>';
       });
@@ -2773,57 +2770,6 @@ function _renderStudentProgress(data) {
   }
 
   content.innerHTML = overallHtml + '<div style="font-size:18px;line-height:28px;font-weight:800;color:#fff;margin-bottom:16px;">Course-wise Progress</div>' + coursesHtml;
-}
-
-// ─── Homework Tab (Lazy Load) ────────────────────────────────────────────────
-
-async function _lazyLoadHomework(lessonId, token) {
-  const el = document.getElementById('vp-homework');
-  if (!el) return;
-  el.innerHTML = '<div class="tab-card" style="text-align:center;padding:30px;"><div class="skeleton-shimmer" style="width:60%;height:16px;margin:0 auto 12px;"></div><div class="skeleton-shimmer" style="width:80%;height:12px;margin:0 auto 8px;"></div></div>';
-  try {
-    const res = await fetch(BASE_URL + '/api/homework?lessonId=' + lessonId, {
-      headers: token ? { Authorization: 'Bearer ' + token } : {},
-    });
-    const data = await res.json();
-    if (data.success && data.homeworks && data.homeworks.length > 0) {
-      renderHomeworkTab(data.homeworks);
-    } else {
-      renderHomeworkTab(null);
-    }
-  } catch { renderHomeworkTab(null); }
-}
-
-function renderHomeworkTab(homeworks) {
-  const el = document.getElementById('vp-homework');
-  if (!el) return;
-  let html = '<div class="tab-card">';
-  html += '<div class="tab-card-title"><i class="fas fa-pencil-alt"></i> Homework (Practice)</div>';
-
-  if (!homeworks || homeworks.length === 0) {
-    html += '<div style="text-align:center;padding:30px 20px;">';
-    html += '<i class="fas fa-book-reader" style="font-size:2.5rem;color:rgba(255,255,255,0.15);margin-bottom:12px;display:block;"></i>';
-    html += '<p style="color:var(--muted);font-size:0.9rem;">No homework for this lesson yet.</p>';
-    html += '</div>';
-    html += '</div>';
-    el.innerHTML = html;
-    return;
-  }
-
-  homeworks.forEach(function(hw, i) {
-    const diffColor = hw.difficulty === 'easy' ? '#22c55e' : hw.difficulty === 'hard' ? '#ef4444' : '#f59e0b';
-    html += '<div style="margin-bottom:16px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:12px;">';
-    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
-    html += '<span style="font-size:0.85rem;font-weight:700;color:#fff;">Q' + (i + 1) + '. ' + sanitize(hw.title) + '</span>';
-    html += '<span style="font-size:0.7rem;font-weight:600;color:' + diffColor + ';background:' + diffColor + '15;padding:3px 8px;border-radius:6px;text-transform:capitalize;">' + hw.difficulty + '</span>';
-    html += '</div>';
-    html += '<p style="color:rgba(255,255,255,0.75);font-size:0.88rem;line-height:1.7;">' + sanitize(hw.description) + '</p>';
-    html += '</div>';
-  });
-
-  html += '<p style="color:var(--muted);font-size:0.75rem;text-align:center;margin-top:12px;"><i class="fas fa-info-circle"></i> Practice problems — no submission required</p>';
-  html += '</div>';
-  el.innerHTML = html;
 }
 
 // ─── Lesson Rating Tab ────────────────────────────────────────────────────────

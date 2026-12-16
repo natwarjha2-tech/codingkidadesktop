@@ -27,7 +27,6 @@ var XP_REWARDS = {
   quizCorrect: 5,        // per correct quiz answer
   quizComplete: 20,      // quiz successfully submitted (once/quiz)
   exerciseComplete: 30,  // exercise passed (once/exercise)
-  homeworkComplete: 40,  // homework completed (once/homework) — no frontend signal yet
   courseComplete: 100,   // all lessons of a course complete (once/course)
   dailyLearning: 10,     // first meaningful learning action of the day (once/day)
 };
@@ -287,7 +286,7 @@ function renderProfileXP() {
   }
 }
 
-// ─── Course Achievement Score (frontend-only, homework excluded) ─────────────
+// ─── Course Achievement Score (frontend-only) ───────────────────────────────
 //
 // Uses ONLY the three measurable activities from the existing cached
 // `/api/student/progress` payload (per-course `data.courses[]`):
@@ -295,8 +294,6 @@ function renderProfileXP() {
 //   Quizzes   = 30%  (course.quiz.attempted   / course.quiz.total)
 //   Exercises = 20%  (course.exercise.passed  / course.exercise.total)
 //
-// Homework is deliberately EXCLUDED — there is no reliable frontend
-// homework-completion signal, so counting it would fabricate data.
 // No API call is made here; we reuse the already-cached progress data.
 
 var COURSE_SCORE_WEIGHTS = { lessons: 0.50, quizzes: 0.30, exercises: 0.20 };

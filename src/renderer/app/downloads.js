@@ -335,7 +335,7 @@ async function playDownloadedVideo(index) {
   if (!d) return;
 
   // If courseId and moduleId are available, use the standard course playback path
-  // This loads all tabs (Notes, Quiz, Exercise, Homework) properly from the API
+  // This loads all tabs (Notes, Quiz, Exercise) properly from the API
   if (d.courseId && d.moduleId && d.lessonId) {
     openVideoFromBackend(d.courseId, d.moduleId, d.lessonId);
     return;
@@ -734,7 +734,7 @@ async function playOfflineContent(lessonId, type) {
 
 /**
  * Apply offline-appropriate UI after navigating to video page from Downloads.
- * Hides online-only features (Quiz, Exercise, Homework, Rate).
+ * Hides online-only features (Quiz, Exercise, Rate).
  * Shows Notes only if a PDF is also downloaded for this lesson.
  */
 function _applyOfflinePlaybackUI(lessonId, userId) {
@@ -766,12 +766,12 @@ function _applyOfflinePlaybackUI(lessonId, userId) {
   if(engagementBar) { engagementBar.style.display = 'flex'; engagementBar.style.marginTop = '12px'; engagementBar.style.pointerEvents = 'none'; engagementBar.style.opacity = '0.5'; }
 
   // Tabs: keep them visible but Notes-only active. Disable online-only tabs
-  // (Quiz/Exercise/Homework/Rate/Doubts) since they require network data.
+  // (Quiz/Exercise/Rate/Doubts) since they require network data.
   var tabsBar = document.querySelector('.vp-tabs');
   if(tabsBar) { tabsBar.style.display = ''; tabsBar.style.pointerEvents = ''; tabsBar.style.opacity = ''; }
   document.querySelectorAll('.vp-tab').forEach(function(tab){
     var panel = tab.getAttribute('onclick') || '';
-    var isOnlineOnly = panel.includes('vp-quiz') || panel.includes('vp-exercise') || panel.includes('vp-homework') || panel.includes('vp-rate') || panel.includes('vp-doubts');
+    var isOnlineOnly = panel.includes('vp-quiz') || panel.includes('vp-exercise') || panel.includes('vp-rate') || panel.includes('vp-doubts');
     if(isOnlineOnly) {
       tab.classList.remove('active');
       tab.style.pointerEvents = 'none';

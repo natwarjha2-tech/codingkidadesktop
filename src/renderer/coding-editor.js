@@ -677,8 +677,8 @@ function codingSubmit(exIndex) {
       // Execution stats
       if (data.time || data.memory) {
         html += '<div class="coding-output-stats">';
-        if (data.time) html += '<span>⏱ Total: ' + data.time + '</span>';
-        if (data.memory) html += '<span>💾 Peak: ' + data.memory + '</span>';
+        if (data.time) html += '<span>⏱ Execution Time: ' + data.time + '</span>';
+        if (data.memory) html += '<span>💾 Memory Used: ' + data.memory + '</span>';
         html += '</div>';
       }
 

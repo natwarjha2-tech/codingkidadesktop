@@ -18,7 +18,6 @@ var _CK_CACHE_TTL = {
   'course_detail': 30 * 60 * 1000,      // 30 minutes
   'quiz': 24 * 60 * 60 * 1000,          // 24 hours
   'exercise': 24 * 60 * 60 * 1000,      // 24 hours
-  'homework': 24 * 60 * 60 * 1000,      // 24 hours
   'streak': 60 * 60 * 1000,             // 1 hour
   'leaderboard': 5 * 60 * 1000,         // 5 minutes
   'feedback': 10 * 60 * 1000,           // 10 minutes
@@ -36,7 +35,6 @@ function _ckCacheGetTTL(endpoint) {
   if (endpoint.includes('/play')) return _CK_CACHE_TTL.play;
   if (endpoint.includes('/api/quiz')) return _CK_CACHE_TTL.quiz;
   if (endpoint.includes('/api/exercise')) return _CK_CACHE_TTL.exercise;
-  if (endpoint.includes('/api/homework')) return _CK_CACHE_TTL.homework;
   if (endpoint.includes('/api/weekly-streak')) return _CK_CACHE_TTL.streak;
   if (endpoint.includes('/api/leaderboard')) return _CK_CACHE_TTL.leaderboard;
   if (endpoint.includes('/api/feedback')) return _CK_CACHE_TTL.feedback;

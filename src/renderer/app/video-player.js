@@ -5,7 +5,7 @@
 
 // Lazy load state for lesson tabs
 var _currentLessonForTabs = null;
-var _tabDataLoaded = { quiz: false, exercise: false, streak: false, homework: false, rate: false };
+var _tabDataLoaded = { quiz: false, exercise: false, streak: false, rate: false };
 
 // ─── HLS / Video Player ───────────────────────────────────────────────────────
 var _hlsInstance = null; // not used anymore — kept for compatibility
