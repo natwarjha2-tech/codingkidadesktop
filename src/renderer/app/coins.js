@@ -112,23 +112,12 @@ async function _loadCoinsPopupData() {
   } catch {}
 }
 
-// Build the "Course · Module · Lesson" context line for a coin transaction,
-// using the fields the backend now provides. Returns '' if none are present
-// (e.g. referral/coupon/coding transactions that aren't lesson-based).
-function _coinTxContext(tx) {
-  var parts = [tx.courseTitle, tx.moduleTitle, tx.lessonTitle].filter(function (x) {
-    return x && String(x).trim();
-  });
-  // Breadcrumb separator " › " — standardized across coins/achievements/notifications.
-  return parts.length ? parts.map(function (x) { return sanitize(x); }).join(' \u203a ') : '';
-}
-
 function _renderCoinsPopup(data) {
   // Anti-flicker: skip repaint if the coins data is unchanged since last render.
   var _sig = {
     total: data.totalCoins || 0,
     tx: (data.transactions || []).slice(0, 8).map(function (t) {
-      return [t.id, t.type, t.coins, t.reason, t.courseTitle, t.moduleTitle, t.lessonTitle].join('|');
+      return [t.id, t.type, t.coins, t.reason, JSON.stringify(t.card || null)].join('|');
     }),
   };
   if (typeof _ckShouldRender === 'function' && !_ckShouldRender('coins-popup', _sig)) return;
@@ -140,15 +129,7 @@ function _renderCoinsPopup(data) {
   if (txEl) {
     if (data.transactions && data.transactions.length > 0) {
       txEl.innerHTML = data.transactions.slice(0, 8).map(function(tx) {
-        const isEarned = tx.type === 'EARNED';
-        var ctx = _coinTxContext(tx);
-        return '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:6px 8px;background:rgba(255,255,255,0.02);border-radius:8px;">' +
-          '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:0.78rem;color:rgba(255,255,255,0.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(tx.reason) + '</div>' +
-          (ctx ? '<div style="font-size:0.66rem;color:rgba(255,255,255,0.45);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + ctx + '</div>' : '') +
-          '</div>' +
-          '<span style="font-size:0.78rem;font-weight:700;color:' + (isEarned ? '#22c55e' : '#ef4444') + ';margin-left:8px;white-space:nowrap;">' + (isEarned ? '+' : '-') + tx.coins + '</span>' +
-          '</div>';
+        return ckActivityCardHtml(ckCoinCard(tx), { when: ckActivityWhen(tx.createdAt) });
       }).join('');
     } else {
       txEl.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px;">Complete quizzes to earn coins!</div>';

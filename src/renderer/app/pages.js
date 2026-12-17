@@ -539,7 +539,7 @@ async function loadParentReport() {
     content.style.display = 'block';
     // Use cached coins/achievements for instant render
     var cachedCoins = ckCacheGet('/api/coins');
-    var cachedAch = ckCacheGet('/api/achievements');
+    var cachedAch = ckCacheGet(CK_ACHIEVEMENTS_URL);
     var instantCoins = (cachedCoins && cachedCoins.success) ? cachedCoins.totalCoins : (_userCoinsCache || 0);
     var instantTx = (cachedCoins && cachedCoins.success && cachedCoins.transactions) ? cachedCoins.transactions : [];
     var instantAch = (cachedAch && cachedAch.success && cachedAch.achievements) ? cachedAch.achievements : [];
@@ -554,7 +554,7 @@ async function loadParentReport() {
     const [freshDash, coinsRes, achRes] = await Promise.all([
       StudentAPI.getDashboard().catch(function() { return null; }),
       fetch(BASE_URL + '/api/coins', { headers: { Authorization: 'Bearer ' + token } }).then(function(r) { return r.json(); }).catch(function() { return {}; }),
-      fetch(BASE_URL + '/api/achievements', { headers: { Authorization: 'Bearer ' + token } }).then(function(r) { return r.json(); }).catch(function() { return {}; }),
+      fetch(BASE_URL + CK_ACHIEVEMENTS_URL, { headers: { Authorization: 'Bearer ' + token } }).then(function(r) { return r.json(); }).catch(function() { return {}; }),
     ]);
 
     if (freshDash && freshDash.success) dashData = freshDash;
@@ -976,16 +976,7 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
   if (recentEl) {
     recentEl.innerHTML = achievements.length === 0
       ? '<p style="color:var(--muted);font-size:0.82rem;">No achievements yet.</p>'
-      : achievements.slice(0, 1).map(function(a) { // website: the newest one under the badge tiles
-          var icon = a.badgeType === 'super-master' ? '🥇' : a.badgeType === 'master' ? '🥈' : '🥉';
-          var date = new Date(a.earnedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-          // Website AchCard: rounded-xl border white/10 bg white/[0.03] p-3, emoji 30px.
-          return '<div style="display:flex;align-items:flex-start;gap:12px;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;">' +
-            '<span style="font-size:30px;line-height:36px;">' + icon + '</span>' +
-            '<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:700;color:#fff;">' + sanitize(a.title) + '</div>' +
-            '<div style="font-size:12px;color:#94a3b8;">' + [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u00b7 ') + '</div>' +
-            '<div style="font-size:11px;color:#64748b;margin-top:4px;">' + date + '</div></div></div>';
-        }).join('');
+      : _prAchCardHtml(achievements[0]); // website: the newest one under the badge tiles
   }
 
   // My Coins — total + recent rewards list (mirrors the mobile My Report + Coins
@@ -1000,18 +991,8 @@ function _renderParentReport(dashData, achievements, totalCoins, coinTransaction
       '</div>' +
       '<div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#fff;">Recent Rewards</div>';
     if (_coinTx.length > 0) {
-      coinHtml += '<div style="max-height:224px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:6px;">' + _coinTx.slice(0, 12).map(function (tx) {
-        var isEarned = tx.type === 'EARNED';
-        var ctx = (typeof _coinTxContext === 'function') ? _coinTxContext(tx) : '';
-        var when = tx.createdAt ? new Date(tx.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
-        return '<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.04);">' +
-          '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitize(tx.reason || '') + '</div>' +
-          (ctx ? '<div style="font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + ctx + '</div>' : '') +
-          '</div>' +
-          '<div style="text-align:right;"><div style="font-size:16px;font-weight:800;white-space:nowrap;color:' + (isEarned ? '#34d399' : '#f87171') + ';">' + (isEarned ? '+' : '-') + Math.abs(tx.coins) + '</div>' +
-          (when ? '<div style="font-size:10px;color:#64748b;">' + when + '</div>' : '') + '</div>' +
-          '</div>';
+      coinHtml += '<div style="max-height:384px;overflow-y:auto;padding:0 8px 4px 4px;">' + _coinTx.map(function (tx) {
+        return ckActivityCardHtml(ckCoinCard(tx), { when: ckActivityWhen(tx.createdAt) });
       }).join('') + '</div>';
     } else {
       coinHtml += '<p style="color:#94a3b8;font-size:14px;margin:0;">No coins yet. Take a quiz to earn your first coins!</p>';
@@ -1042,25 +1023,14 @@ function _prShowBadgeList(badgeType) {
     return;
   }
 
-  var html = '<div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#fff;">' + label + ' Badges (' + filtered.length + ')</div><div style="display:flex;flex-direction:column;gap:8px;">';
-  filtered.slice(0, 3).forEach(function(a) {
-    var date = new Date(a.earnedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    var crumbs = [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u00b7 ');
-    html += '<div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;">';
-    html += '  <span style="font-size:30px;line-height:36px;">' + (badgeType === 'super-master' ? '🥇' : badgeType === 'master' ? '🥈' : '🥉') + '</span>';
-    html += '  <div style="flex:1;min-width:0;">';
-    html += '    <div style="font-size:16px;font-weight:700;color:#fff;">' + sanitize(a.title || a.lessonTitle || 'Achievement') + '</div>';
-    if (crumbs) html += '    <div style="font-size:12px;color:#94a3b8;">' + crumbs + '</div>';
-    html += '    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">';
-    if (a.score != null && a.score !== '') html += '<span style="font-size:11px;font-weight:700;color:#ddd6fe;background:rgba(139,92,246,0.15);border-radius:6px;padding:2px 8px;">Score: ' + a.score + '</span>';
-    if (a.rank != null && a.rank !== '') html += '<span style="font-size:11px;font-weight:700;color:#fcd34d;background:rgba(251,191,36,0.15);border-radius:6px;padding:2px 8px;">Rank #' + a.rank + '</span>';
-    html += '    </div>';
-    html += '    <div style="font-size:11px;color:#64748b;margin-top:4px;">' + date + '</div>';
-    html += '  </div>';
-    html += '</div>';
-  });
-  html += '</div>';
-  container.innerHTML = html;
+  container.innerHTML = '<div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#fff;">' + label + ' Badges (' + filtered.length + ')</div>' +
+    filtered.slice(0, 3).map(_prAchCardHtml).join('');
+}
+
+/** One achievement as a Model D card with "Earned on …" (same as web/mobile My Report). */
+function _prAchCardHtml(a) {
+  var d = ckActivityWhen(a.earnedAt || a.createdAt, false);
+  return ckActivityCardHtml(ckAchievementCard(a), { when: d ? 'Earned on ' + d : '' });
 }
 
 // ─── Network Diagnostics ──────────────────────────────────────────────────────
@@ -1519,7 +1489,7 @@ function _renderMallHistory(listEl, coinsData, discData) {
   try {
     var _sig = {
       d: (discData && discData.discounts ? discData.discounts : []).map(function (x) { return [x.id, x.percent, x.label].join('|'); }),
-      t: (coinsData && coinsData.transactions ? coinsData.transactions : []).map(function (x) { return [x.id, x.type, x.coins, x.reason].join('|'); }),
+      t: (coinsData && coinsData.transactions ? coinsData.transactions : []).map(function (x) { return [x.id, x.type, x.coins, x.reason, JSON.stringify(x.card || null)].join('|'); }),
     };
     if (typeof _ckShouldRender === 'function' && !_ckShouldRender('mall-history', _sig)) return;
   } catch (e) {}
@@ -1545,27 +1515,7 @@ function _renderMallHistory(listEl, coinsData, discData) {
     ? coinsData.transactions.filter(function (t) { return t.type === 'SPENT'; })
     : [];
   txs.forEach(function (tx) {
-    // Show WHEN it was redeemed — date + time (not just date).
-    var when = '';
-    try {
-      var _d = new Date(tx.createdAt);
-      var _date = _d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-      var _time = _d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
-      when = _date + ', ' + _time;
-    } catch (e) {}
-    // Course · Module · Lesson context (from backend), when relevant.
-    var ctxParts = [tx.courseTitle, tx.moduleTitle, tx.lessonTitle].filter(function (x) { return x && String(x).trim(); });
-    // Breadcrumb separator standardized to " › " across coins/achievements/notifications.
-    var ctx = ctxParts.length ? ctxParts.map(function (x) { return sanitize(x); }).join(' \u203a ') : '';
-    var sub = ctx ? (ctx + '  \u2022  ' + sanitize(when)) : sanitize(when);
-    rows += '<div class="rw-history-item">' +
-      '<div class="rw-history-ic" style="background:rgba(239,68,68,0.12);color:#ef4444;"><i class="fas fa-gift"></i></div>' +
-      '<div class="rw-history-main">' +
-      '<div class="rw-history-title">' + sanitize(tx.reason || 'Coins redeemed') + '</div>' +
-      '<div class="rw-history-sub">' + sub + '</div>' +
-      '</div>' +
-      '<div class="rw-history-amt" style="color:#ef4444;">-' + tx.coins + '</div>' +
-      '</div>';
+    rows += ckActivityCardHtml(ckCoinCard(tx), { when: ckActivityWhen(tx.createdAt) });
   });
 
   if (!rows) {
@@ -2030,10 +1980,11 @@ function loadAboutPage() {
 
 var _helpFaqs = [
   { q: 'How do I enroll in a course?', a: 'Go to Courses, click on any course and tap "Enroll Now".' },
-  { q: 'How do I earn coins?', a: 'Complete quizzes and rank in the top 10 to earn coins automatically.' },
+  { q: 'How do I earn coins?', a: 'Rank in the top 10 of a lesson quiz or of a lesson\'s exercises to win a medal and coins (once per lesson). Solve coding problems and the weekly challenge to earn coins too.' },
   { q: 'Can I download lessons for offline use?', a: 'Yes! Open any lesson and tap the Download button. Find them in Downloads.' },
   { q: 'How do I track my progress?', a: 'Visit My Report in the sidebar to see your full learning progress.' },
-  { q: 'What are achievements?', a: 'Complete quizzes and rank #1–10 to earn Super Master, Master, or Pro badges.' },
+  { q: 'What are achievements?', a: 'Badges you win: 🥇 Gold, 🥈 Silver or 🥉 Bronze for lesson quizzes and for lesson exercises, and 🔥 Weekly Challenge for the weekly coding challenge. See them all in Achievements.' },
+  { q: 'How do I win Exercise medals?', a: 'Try every exercise of a lesson at least once. Your lesson score is the average of all its exercises (for coding, the % of test cases you passed), and you need 60% or more to be ranked. Rank #1 gets 🥇 Exercise Gold + 10 coins, #2 gets 🥈 Exercise Silver + 7 coins, and #3–10 get 🥉 Exercise Bronze + 5 coins. If scores are equal, fewer tries ranks higher. Coins are paid once per lesson. If another student passes you, your medal can change, but the coins you already earned stay with you.' },
 ];
 
 function loadHelpPage() {
@@ -2371,7 +2322,7 @@ async function showAchievements() {
   }
 
   // Cache-first: show cached data instantly (no loading spinner)
-  var cached = ckCacheGet('/api/achievements');
+  var cached = ckCacheGet(CK_ACHIEVEMENTS_URL);
   if (cached && cached.success) {
     _renderAchievements(container, cached);
   } else {
@@ -2380,12 +2331,12 @@ async function showAchievements() {
 
   // Background refresh
   try {
-    const res = await fetch(BASE_URL + '/api/achievements', {
+    const res = await fetch(BASE_URL + CK_ACHIEVEMENTS_URL, {
       headers: { Authorization: 'Bearer ' + token },
     });
     const data = await res.json();
     if (data.success) {
-      ckCacheSet('/api/achievements', data);
+      ckCacheSet(CK_ACHIEVEMENTS_URL, data);
       _renderAchievements(container, data);
       // Update dashboard achievement count
       var achN = (typeof ckAchCount === 'function' && ckAchCount() != null) ? ckAchCount() : (data.achievements || []).length;
@@ -2403,7 +2354,7 @@ function _renderAchievements(container, data) {
   // Anti-flicker: skip repaint if the achievements list is unchanged.
   try {
     var _sig = (data.achievements || []).map(function (a) {
-      return [a.id, a.badgeType, a.title, a.courseTitle, a.moduleTitle, a.lessonTitle, a.score].join('|');
+      return [a.id, a.badgeType, a.title, a.earnedAt, JSON.stringify(a.card || null)].join('|');
     });
     if (typeof _ckShouldRender === 'function' && !_ckShouldRender('achievements', _sig)) return;
   } catch (e) {}
@@ -2416,55 +2367,7 @@ function _renderAchievements(container, data) {
   }
 
   if (data.achievements && data.achievements.length > 0) {
-    container.innerHTML = data.achievements.map(function(a) {
-      var badgeIcon = a.badgeType === 'super-master' ? '\uD83C\uDFC6' : a.badgeType === 'master' ? '\uD83E\uDD48' : '\u2B50';
-      var badgeLabel = a.badgeType === 'super-master' ? 'SUPER MASTER' : a.badgeType === 'master' ? 'MASTER' : 'STAR';
-      var badgeColor = a.badgeType === 'super-master' ? '#fbbf24' : a.badgeType === 'master' ? '#a78bfa' : '#22c55e';
-      var badgeBg = a.badgeType === 'super-master' ? 'rgba(251,191,36,0.08)' : a.badgeType === 'master' ? 'rgba(168,85,247,0.08)' : 'rgba(34,197,94,0.08)';
-      var badgeBorder = a.badgeType === 'super-master' ? 'rgba(251,191,36,0.2)' : a.badgeType === 'master' ? 'rgba(168,85,247,0.2)' : 'rgba(34,197,94,0.2)';
-      var glowColor = a.badgeType === 'super-master' ? 'rgba(251,191,36,0.12)' : a.badgeType === 'master' ? 'rgba(168,85,247,0.12)' : 'rgba(34,197,94,0.12)';
-      var date = new Date(a.earnedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-
-      return '<div style="position:relative;background:rgba(22,22,38,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid ' + badgeBorder + ';border-radius:22px;padding:24px;transition:transform 0.15s ease;overflow:hidden;" onmouseover="this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.transform=\'translateY(0)\'">' +
-        '<!-- Ambient glow (website: 176px blurred circle, colour @ 9%) -->' +
-        '<div style="position:absolute;top:-48px;right:-32px;width:176px;height:176px;border-radius:50%;background:' + badgeColor + '18;filter:blur(64px);pointer-events:none;"></div>' +
-        '<!-- Main layout -->' +
-        '<div style="position:relative;display:flex;gap:20px;align-items:flex-start;">' +
-        '<!-- Badge icon -->' +
-        '<div style="width:72px;min-width:72px;height:72px;border-radius:16px;background:' + badgeBg + ';border:1px solid ' + badgeBorder + ';display:flex;align-items:center;justify-content:center;font-size:36px;">' + badgeIcon + '</div>' +
-        '<!-- Details -->' +
-        '<div style="flex:1;min-width:0;">' +
-        '<!-- Badge type label -->' +
-        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
-        '<span style="font-size:10px;line-height:16px;font-weight:800;color:' + badgeColor + ';background:' + badgeBg + ';border:1px solid ' + badgeBorder + ';border-radius:6px;padding:2px 8px;letter-spacing:0.05em;text-transform:uppercase;">' + badgeLabel + '</span>' +
-        '<span style="font-size:10px;line-height:16px;color:#64748b;">\u2713 EARNED</span>' +
-        '</div>' +
-        '<!-- Title -->' +
-        '<h4 style="color:#fff;font-weight:800;font-size:18px;line-height:28px;margin:0;">' + sanitize(a.title) + '</h4>' +
-        '<!-- Course \u203a Module \u203a Lesson (full hierarchy so kids know exactly where it was earned) -->' +
-        '<div style="font-size:14px;line-height:20px;color:#94a3b8;margin-bottom:12px;">' +
-          [a.courseTitle, a.moduleTitle, a.lessonTitle].filter(function(x){ return x && String(x).trim(); }).map(function(x){ return sanitize(x); }).join(' \u203a ') +
-        '</div>' +
-        '<!-- Score + Rank blocks -->' +
-        '<div style="display:flex;gap:12px;margin-bottom:12px;">' +
-        '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:8px 16px;text-align:center;">' +
-        '<div style="font-size:10px;line-height:16px;color:#64748b;text-transform:uppercase;">Score</div>' +
-        '<div style="font-size:18px;line-height:28px;font-weight:800;color:#34d399;">' + a.score + '%</div>' +
-        '</div>' +
-        '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:8px 16px;text-align:center;">' +
-        '<div style="font-size:10px;line-height:16px;color:#64748b;text-transform:uppercase;">Rank</div>' +
-        '<div style="font-size:18px;line-height:28px;font-weight:800;color:' + badgeColor + ';">#' + a.rank + '</div>' +
-        '</div>' +
-        '</div>' +
-        '<!-- Meta info -->' +
-        '<div style="font-size:12px;color:#64748b;line-height:1.625;">' +
-        'Awarded to: <span style="color:#fff;font-weight:600;">' + sanitize(a.studentName) + '</span><br/>' +
-        'Instructor: ' + sanitize(a.instructor) + ' \u00b7 ' + date +
-        '</div>' +
-        '</div>' +
-        '</div>' +
-        '</div>';
-    }).join('');
+    container.innerHTML = data.achievements.map(_prAchCardHtml).join('');
   } else {
     // Website EmptyState (ui.tsx) + gradient purple-500 → indigo-500 action button
     container.innerHTML = '<div class="pl-empty">' +
@@ -2747,7 +2650,7 @@ function _renderStudentProgress(data) {
           ? '<span style="font-size:0.68rem;padding:2px 8px;border-radius:6px;background:' + (lesson.exercise.passed > 0 ? 'rgba(34,197,94,0.15);color:#4ade80' : 'rgba(239,68,68,0.15);color:#f87171') + ';">Ex: ' + lesson.exercise.passed + '/' + lesson.exercise.total + '</span>'
           : '';
         var achieveBadge = lesson.achievements.length > 0
-          ? lesson.achievements.map(function(a) { return '<span style="font-size:0.68rem;padding:2px 8px;border-radius:6px;background:rgba(251,191,36,0.15);color:#fbbf24;">' + (a.badgeType === 'super-master' ? '🏆' : a.badgeType === 'master' ? '🥈' : '⭐') + '</span>'; }).join('')
+          ? lesson.achievements.map(function(a) { return '<span style="font-size:0.68rem;padding:2px 8px;border-radius:6px;background:rgba(251,191,36,0.15);color:#fbbf24;">' + ckMedalIcon(a.badgeType) + '</span>'; }).join('')
           : '';
 
         coursesHtml += '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;margin-bottom:6px;">' +
@@ -3102,17 +3005,20 @@ function _renderDayActivity(day) {
     var extra = [e.lesson, e.language, e.attempts + ' attempt' + (e.attempts === 1 ? '' : 's'), clock(e.at)].filter(Boolean).join(' \u00B7 ');
     return row(e.title, [e.course, e.module].filter(Boolean).join(' \u00B7 '), e.passed ? '\u2705 Passed' : '\u23F3 Not yet', extra);
   });
-  var rewards = (day.coins || []).map(function (c) {
-    return row(c.reason, [c.course, c.module].filter(Boolean).join(' \u00B7 '), (c.type === 'EARNED' ? '+' : '-') + c.coins,
+  // `text` = readable line from the server (no internal problem ids); `reason` for older servers.
+  var coins = (day.coins || []).map(function (c) {
+    return row(c.text || c.reason, [c.course, c.module].filter(Boolean).join(' \u00B7 '), (c.type === 'EARNED' ? '+' : '-') + c.coins,
       [c.lesson, clock(c.at)].filter(Boolean).join(' \u00B7 '));
-  }).concat((day.badges || []).map(function (b) {
-    return row('\uD83C\uDFC5 ' + b.title, [b.course, b.module].filter(Boolean).join(' \u00B7 '), '',
+  });
+  var badges = (day.badges || []).map(function (b) {
+    return row(ckMedalIcon(b.badgeType) + ' ' + b.title, [b.course, b.module].filter(Boolean).join(' \u00B7 '), '',
       b.lesson + ' \u00B7 ' + clock(b.at));
-  }));
+  });
   return section('\uD83D\uDCDA Lessons completed', lessons, 'No lessons completed') +
     section('\uD83D\uDCDD Quizzes', quizzes, 'No quizzes taken') +
     section('\uD83D\uDCBB Coding exercises', exercises, 'No exercises attempted') +
-    section('\uD83E\uDE99 Coins and badges', rewards, 'No coins or badges');
+    section('\uD83E\uDE99 Coins', coins, 'No coins earned') +
+    section('\uD83C\uDFC5 Badges', badges, 'No badges earned');
 }
 
 function _showDayDetailModal(emoji, title, bodyHtml, accent) {

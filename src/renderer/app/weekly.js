@@ -131,10 +131,10 @@
       h += '<button id="weekly-start" style="margin-top:16px;width:100%;border:none;border-radius:14px;background:#6C47FF;color:#fff;font-size:0.95rem;font-weight:800;padding:14px;cursor:pointer;">Start coding ▶</button>';
     }
     h += '<div style="margin-top:16px;font-size:12.5px;color:#cbd5e1;line-height:1.5;">' +
-      '<div style="font-weight:700;color:#e2e8f0;">Pass every test case to win a medal:</div>' +
-      '<div>🏆 1st · Weekly Champion · ' + esc(rw.champion != null ? rw.champion : 15) + ' coins</div>' +
-      '<div>🎖️ 2nd–3rd · Weekly Finalist · ' + esc(rw.finalist != null ? rw.finalist : 10) + ' coins</div>' +
-      '<div>✅ Everyone else · Weekly Solver · ' + esc(rw.solver != null ? rw.solver : 5) + ' coins</div>' +
+      '<div style="font-weight:700;color:#e2e8f0;">Pass every test case to win coins:</div>' +
+      '<div>🥇 1st to solve · ' + esc(rw.champion != null ? rw.champion : 15) + ' coins</div>' +
+      '<div>🥈 2nd–3rd to solve · ' + esc(rw.finalist != null ? rw.finalist : 10) + ' coins</div>' +
+      '<div>🪙 Everyone else who solves it · ' + esc(rw.solver != null ? rw.solver : 5) + ' coins</div>' +
       '<div style="padding-top:8px;text-align:center;font-size:11.5px;color:#64748b;">A new challenge comes every Monday.</div></div>';
     h += '</section>';
     h += '<section id="weekly-editor-wrap" style="display:none;overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:#000;border-radius:16px;">' +

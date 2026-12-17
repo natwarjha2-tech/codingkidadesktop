@@ -899,12 +899,12 @@ function codingPgSubmit() {
         // Trigger TC/SC analysis after every submit (shows user's complexity in output)
         codingPgAnalyzeComplexity(code, langId);
 
-        // Award points if all passed (first time only)
+        // Award coins if all passed (first time only)
         if (allPassed && _pgActiveProblem) {
 
           var award = codingScoreAward(_pgActiveProblem.id, _pgActiveProblem.title, _pgActiveProblem.difficulty, langObj.id);
           if (award.awarded) {
-            var toast = '<div style="margin-top:10px;padding:10px 14px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;font-size:0.82rem;color:#22c55e;font-weight:600;">🎉 +' + award.points + ' points | +' + award.coins + ' coins earned!</div>';
+            var toast = '<div style="margin-top:10px;padding:10px 14px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;font-size:0.82rem;color:#22c55e;font-weight:600;">🎉 +' + award.coins + ' coins earned!</div>';
             if (outputEl) outputEl.innerHTML += toast;
           }
 
@@ -1422,7 +1422,8 @@ function _codingPgDeleteProblem(problemId) {
 // CODING SCORE SYSTEM
 // ═══════════════════════════════════════════════════════
 
-var CODING_POINTS = { easy: 2, medium: 4, hard: 8 };
+// Coins for a first solve, by difficulty (same numbers as the server; the server pays them).
+var CODING_COINS = { easy: 4, medium: 8, hard: 16 };
 
 /**
  * Get score data from localStorage
@@ -1443,13 +1444,12 @@ function codingScoreSave(data) {
 }
 
 /**
- * Award points for first-time successful submission
- * Returns { awarded, points, coins } or { awarded: false } if already solved
+ * Record a first-time successful submission (coins by difficulty)
+ * Returns { awarded, coins } or { awarded: false } if already solved
  */
 function codingScoreAward(problemId, problemTitle, difficulty, language) {
   var data = codingScoreGet();
   if (!data.solvedProblems) data.solvedProblems = [];
-  if (!data.totalPoints) data.totalPoints = 0;
   if (!data.totalCoins) data.totalCoins = 0;
   if (!data.submissionCalendar) data.submissionCalendar = {};
 
@@ -1457,21 +1457,18 @@ function codingScoreAward(problemId, problemTitle, difficulty, language) {
   var alreadySolved = data.solvedProblems.find(function(p) { return p.problemId === problemId; });
   if (alreadySolved) return { awarded: false };
 
-  var points = CODING_POINTS[difficulty] || 2;
-  var coins = points * 2;
+  var coins = CODING_COINS[String(difficulty || '').toLowerCase()] || CODING_COINS.medium;
 
   // Add to solved list
   data.solvedProblems.push({
     problemId: problemId,
     title: problemTitle,
     difficulty: difficulty,
-    points: points,
     coins: coins,
     solvedAt: new Date().toISOString(),
     language: language,
   });
 
-  data.totalPoints += points;
   data.totalCoins += coins;
 
   // Update calendar
@@ -1480,7 +1477,7 @@ function codingScoreAward(problemId, problemTitle, difficulty, language) {
 
   codingScoreSave(data);
 
-  // Coins on the server (non-blocking). The server decides the points and coins from the
+  // Coins on the server (non-blocking). The server decides the coins from the
   // problem's difficulty; "My Own" problems are not on the server and get nothing there.
   var token = localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || '';
   if (token && String(problemId).indexOf('my-') !== 0) {
@@ -1491,75 +1488,112 @@ function codingScoreAward(problemId, problemTitle, difficulty, language) {
     }).catch(function() {});
   }
 
-  return { awarded: true, points: points, coins: coins };
+  return { awarded: true, coins: coins };
 }
 
 /**
  * Render Coding Score tab
  */
+var CODING_SCORE_URL = '/api/coding-badges';
+
+/**
+ * Coding Score from the server (same numbers and cards as mobile and web): coding
+ * coins, solved problems and the coins history. Cache-first, then a fresh copy.
+ * Offline with no cache: the local score (this device only) is shown instead.
+ */
 function codingPgRenderScore() {
+  var cached = ckCacheGet(CODING_SCORE_URL);
+  _codingPgPaintScore(cached && cached.success ? cached : _codingPgLocalScore());
+  var token = localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || '';
+  if (!token) return;
+  fetch(BASE_URL + CODING_SCORE_URL, { headers: { Authorization: 'Bearer ' + token } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.success) return;
+      ckCacheSet(CODING_SCORE_URL, d);
+      if (_pgActiveTab === 'score') _codingPgPaintScore(d);
+    })
+    .catch(function () {});
+}
+
+/** The local score in the server's shape (fallback only). */
+function _codingPgLocalScore() {
+  var data = codingScoreGet();
+  return {
+    codingCoins: data.totalCoins || 0,
+    solved: (data.solvedProblems || []).map(function (s) {
+      return { problemId: s.problemId, title: s.title, difficulty: s.difficulty, kind: 'arena', at: s.solvedAt };
+    }).sort(function (a, b) { return new Date(b.at).getTime() - new Date(a.at).getTime(); }),
+    history: [],
+  };
+}
+
+/** A value as a single-quoted JS string for an inline handler (HTML-escape it after). */
+function _pgJsStr(x) {
+  return "'" + String(x == null ? '' : x).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+}
+
+/** Practise again: Code Arena / My Own problems open here, lesson exercises open in their lesson. */
+function _codingPgPractise(s) {
+  var inList = _pgProblems.some(function (p) { return p.id === s.problemId; })
+    || _pgMyProblems.some(function (p) { return p.id === s.problemId; });
+  if (s.kind !== 'exercise' && inList) return 'codingPgSelectProblem(' + _pgJsStr(s.problemId) + ')';
+  if (s.kind === 'exercise' && s.lessonId && s.courseId) {
+    return 'openVideoFromBackend(' + _pgJsStr(s.courseId) + ",''," + _pgJsStr(s.lessonId) + ')';
+  }
+  return '';
+}
+
+function _codingPgPaintScore(score) {
   var listEl = document.getElementById('coding-pg-list');
   if (!listEl) return;
 
-  var data = codingScoreGet();
-  var totalPoints = data.totalPoints || 0;
-  var totalCoins = data.totalCoins || 0;
-  var solved = data.solvedProblems || [];
-  var calendar = data.submissionCalendar || {};
+  var totalCoins = score.codingCoins || 0;
+  var solved = score.solved || [];
+  var history = score.history || [];
 
   var html = '';
 
-  // Total Score Card
-  html += '<div style="margin:8px 4px 12px;padding:16px;background:linear-gradient(135deg,rgba(108,71,255,0.12),rgba(236,72,153,0.08));border:1px solid rgba(108,71,255,0.2);border-radius:14px;text-align:center;">';
-  html += '  <div style="font-size:1.8rem;font-weight:800;color:var(--ce-text);">' + totalPoints + '</div>';
-  html += '  <div style="font-size:0.72rem;color:#a78bfa;font-weight:600;margin-bottom:8px;">Total Points</div>';
-  html += '  <div style="font-size:0.9rem;color:#fbbf24;font-weight:700;">🪙 ' + totalCoins + ' coins earned</div>';
-  html += '</div>';
-
-  // Submission Heatmap
-  var year = new Date().getFullYear();
-  var totalSubs = Object.values(calendar).reduce(function(s, v) { return s + v; }, 0);
-  html += '<div style="margin:0 4px 12px;padding:12px;background:var(--ce-card-bg);border:1px solid var(--ce-card-border);border-radius:12px;">';
-  html += '  <div style="font-size:0.78rem;font-weight:700;color:var(--ce-text);margin-bottom:10px;">' + totalSubs + ' Submissions in ' + year + '</div>';
-  html += '  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">';
-  // Last 49 days heatmap (7 weeks)
-  for (var d = 48; d >= 0; d--) {
-    var date = new Date(); date.setDate(date.getDate() - d);
-    var key = date.toISOString().split('T')[0];
-    var count = calendar[key] || 0;
-    var opacity = count === 0 ? '0.1' : count === 1 ? '0.4' : count === 2 ? '0.6' : '0.9';
-    html += '<div style="width:100%;aspect-ratio:1;border-radius:2px;background:rgba(34,197,94,' + opacity + ');" title="' + key + ': ' + count + ' submissions"></div>';
-  }
+  // Coins card (kid-friendly)
+  html += '<div style="position:relative;overflow:hidden;margin:8px 4px 12px;padding:16px;display:flex;align-items:center;gap:14px;background:#5B2EF0;border:2px solid rgba(251,191,36,0.45);border-radius:18px;">';
+  html += '  <div style="position:absolute;right:-40px;top:-50px;width:130px;height:130px;border-radius:50%;background:rgba(251,191,36,0.22);"></div>';
+  html += '  <div style="position:absolute;left:-30px;bottom:-40px;width:80px;height:80px;border-radius:50%;background:rgba(236,72,153,0.25);"></div>';
+  html += '  <div style="position:relative;flex-shrink:0;width:56px;height:56px;border-radius:50%;background:#fbbf24;border:4px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:1.7rem;transform:rotate(-8deg);">🪙</div>';
+  html += '  <div style="position:relative;">';
+  html += '    <div style="font-size:0.62rem;font-weight:900;letter-spacing:1px;color:#fde68a;">MY CODING COINS</div>';
+  html += '    <div style="font-size:1.9rem;font-weight:900;line-height:1.1;color:#fff;">' + totalCoins + '</div>';
+  html += '    <div style="font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.88);">' + (totalCoins > 0 ? 'Great coding! Solve more to earn more 🚀' : 'Solve your first problem to earn coins 🚀') + '</div>';
   html += '  </div>';
   html += '</div>';
 
-  // Solved Problems List with Leaderboard button
+  // Solved Problems List: click to practise again, plus a Leaderboard button
   if (solved.length === 0) {
-    html += '<div style="text-align:center;padding:30px;color:var(--ce-text-muted);"><div style="font-size:1.5rem;margin-bottom:8px;">📊</div><div style="font-size:0.82rem;">No problems solved yet.<br>Start solving to earn points!</div></div>';
+    html += '<div style="text-align:center;padding:30px;color:var(--ce-text-muted);"><div style="font-size:1.5rem;margin-bottom:8px;">🧩</div><div style="font-size:0.82rem;">No problems solved yet.<br>Start solving to earn coins!</div></div>';
   } else {
-    html += '<div style="font-size:0.75rem;font-weight:700;color:var(--ce-text-muted);padding:4px 8px;margin-bottom:6px;">Solved Problems (' + solved.length + ')</div>';
-    // Sort by most recent first
-    var sortedSolved = solved.slice().sort(function(a, b) { return new Date(b.solvedAt).getTime() - new Date(a.solvedAt).getTime(); });
-    sortedSolved.forEach(function(s) {
-      var diffColors = { easy: '#22c55e', medium: '#f59e0b', hard: '#ef4444' };
-      var dc = diffColors[s.difficulty] || '#f59e0b';
-      var dateStr = new Date(s.solvedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-      html += '<div style="padding:10px 12px;margin:0 4px 6px;background:var(--ce-card-bg);border:1px solid var(--ce-card-border);border-radius:10px;">';
-      html += '  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">';
-      html += '    <span style="font-size:0.8rem;font-weight:700;color:var(--ce-text);">✅ ' + sanitize(s.title) + '</span>';
-      html += '    <span style="font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:8px;background:' + dc + '20;color:' + dc + ';border:1px solid ' + dc + '40;">' + s.difficulty.toUpperCase() + '</span>';
-      html += '  </div>';
-      html += '  <div style="display:flex;align-items:center;justify-content:space-between;">';
-      html += '    <div style="display:flex;align-items:center;gap:10px;font-size:0.7rem;color:var(--ce-text-muted);">';
-      html += '      <span style="color:#a78bfa;font-weight:600;">+' + s.points + 'pts</span>';
-      html += '      <span style="color:#fbbf24;font-weight:600;">+' + s.coins + '🪙</span>';
-      html += '      <span>' + (s.language || '').toUpperCase() + '</span>';
-      html += '      <span>' + dateStr + '</span>';
-      html += '    </div>';
-      html += '    <button onclick="codingPgShowLeaderboard(\'' + s.problemId + '\')" style="background:rgba(108,71,255,0.1);border:1px solid rgba(108,71,255,0.25);border-radius:6px;padding:3px 8px;color:#a78bfa;font-size:0.65rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:3px;" onmouseover="this.style.background=\'rgba(108,71,255,0.2)\'" onmouseout="this.style.background=\'rgba(108,71,255,0.1)\'">🏆 Rank</button>';
-      html += '  </div>';
-      html += '</div>';
+    html += '<div style="font-size:0.75rem;font-weight:700;color:var(--ce-text-muted);padding:4px 8px;">Solved Problems (' + solved.length + ') · click to practise again</div>';
+    html += '<div style="padding:0 4px;">';
+    solved.forEach(function (s) {
+      var card = s.card || {
+        kind: s.kind || 'arena', icon: '💻', title: s.title || '',
+        tag: (s.kind === 'exercise' ? 'EXERCISE' : 'CODE ARENA') + ' · ' + String(s.difficulty || '').toUpperCase(),
+        path: [], details: [], coins: 0,
+      };
+      var rankJs = 'event.stopPropagation();codingPgShowLeaderboard(' + _pgJsStr(s.problemId) + ')';
+      var rank = '<button onclick="' + sanitize(rankJs).replace(/"/g, '&quot;') + '" style="background:rgba(108,71,255,0.1);border:1px solid rgba(167,139,250,0.25);border-radius:6px;padding:2px 8px;color:#c4b5fd;font-size:0.65rem;font-weight:700;cursor:pointer;">🏆 Rank</button>';
+      html += ckActivityCardHtml(card, { when: ckActivityWhen(s.at, false), onclick: _codingPgPractise(s), footer: rank });
     });
+    html += '</div>';
+  }
+
+  // Coins from coding — every source, from the server (same as mobile and web)
+  html += '<div style="font-size:0.75rem;font-weight:700;color:var(--ce-text-muted);padding:14px 8px 0;">🪙 Coins earned from coding (' + history.length + ')</div>';
+  if (history.length === 0) {
+    html += '<div style="font-size:0.75rem;color:var(--ce-text-muted);padding:4px 8px;">No coding coins yet. Solve an exercise or this week\'s challenge!</div>';
+  } else {
+    html += '<div style="padding:0 4px;">' + history.map(function (h) {
+      var card = h.card || { kind: h.source || 'reward', icon: '💻', title: h.text || '', tag: '', path: [], details: [], coins: h.coins || 0 };
+      return ckActivityCardHtml(card, { when: ckActivityWhen(h.at) });
+    }).join('') + '</div>';
   }
 
   listEl.innerHTML = html + '<div style="height:16px;"></div>';

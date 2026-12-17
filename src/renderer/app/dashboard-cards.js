@@ -6,11 +6,6 @@
  * Cache-first (ckCacheGet), then a background refresh at most every 20 s.
  */
 
-var _CK_BADGE_EMOJI = {
-  'super-master': '🥇', master: '🥈', pro: '🥉',
-  'coding-gold': '🥇', 'coding-silver': '🥈', 'coding-bronze': '🥉',
-  'weekly-champion': '🏆', 'weekly-finalist': '🎖️', 'weekly-solver': '✅'
-};
 var _ckCardsFetchedAt = 0;
 var _ckAchCount = null; // set once the coding-inclusive list is known
 
@@ -74,7 +69,7 @@ function _ckRenderAch(list) {
 
   var icon = document.getElementById('stat-ach-icon');
   if (icon) {
-    var emoji = latest ? (_CK_BADGE_EMOJI[latest.badgeType] || '🏅') : '🏆';
+    var emoji = latest ? ckMedalIcon(latest.badgeType) : '🏆';
     icon.innerHTML = '<span style="font-size:26px;line-height:1;">' + emoji + '</span>';
   }
   var sub = document.getElementById('stat-ach-subtext');
@@ -91,7 +86,7 @@ function _ckRenderAch(list) {
 async function ckLoadDashboardCards(force) {
   var xpCached = ckCacheGet('/api/xp');
   if (xpCached && xpCached.success) _ckRenderXp(xpCached.xp);
-  var achCached = ckCacheGet('/api/achievements?include=coding');
+  var achCached = ckCacheGet(CK_ACHIEVEMENTS_URL);
   if (achCached && achCached.success) _ckRenderAch(achCached.achievements || []);
 
   if (!force && Date.now() - _ckCardsFetchedAt < 20000) return;
@@ -105,8 +100,8 @@ async function ckLoadDashboardCards(force) {
     .then(function (d) { if (d && d.success && d.xp) { ckCacheSet('/api/xp', d); _ckRenderXp(d.xp); } })
     .catch(function () {});
 
-  fetch(BASE_URL + '/api/achievements?include=coding', { headers: headers })
+  fetch(BASE_URL + CK_ACHIEVEMENTS_URL, { headers: headers })
     .then(function (r) { return r.json(); })
-    .then(function (d) { if (d && d.success) { ckCacheSet('/api/achievements?include=coding', d); _ckRenderAch(d.achievements || []); } })
+    .then(function (d) { if (d && d.success) { ckCacheSet(CK_ACHIEVEMENTS_URL, d); _ckRenderAch(d.achievements || []); } })
     .catch(function () {});
 }
