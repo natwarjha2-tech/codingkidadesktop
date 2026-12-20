@@ -80,16 +80,16 @@ body {
   box-shadow: 0 4px 12px color-mix(in srgb, var(--c) 40%, transparent) !important;
 }
 
-/* Bright dashboard look (website "Sunny Classroom" sidebar): selected item in its own colour too. */
-.app:has(#page-dashboard.active) .sidebar { border-right: 2px solid #EDE9FE !important; }
-.app:has(#page-dashboard.active) .sidebar .nav-item { color: #4B5563 !important; }
-.app:has(#page-dashboard.active) .sidebar .nav-item.active::after { display: none; }
-.app:has(#page-dashboard.active) .sidebar .nav-item.active {
+/* Light mode sidebar (website "Sunny Classroom" look): selected item in its own colour too. */
+html.ck-light .app .sidebar { border-right: 2px solid #EDE9FE !important; }
+html.ck-light .app .sidebar .nav-item { color: #4B5563 !important; }
+html.ck-light .app .sidebar .nav-item.active::after { display: none; }
+html.ck-light .app .sidebar .nav-item.active {
   color: #1E1B4B !important; font-weight: 900;
   background: color-mix(in srgb, var(--c) 9%, transparent) !important;
   box-shadow: inset 4px 0 0 var(--c) !important;
 }
-.app:has(#page-dashboard.active) .sidebar .nav-item.active .ck-nav-ic {
+html.ck-light .app .sidebar .nav-item.active .ck-nav-ic {
   background: var(--c) !important; color: #fff !important;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 60%, transparent) !important;
 }

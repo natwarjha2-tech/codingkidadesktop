@@ -197,6 +197,11 @@ function _navigateInternal(page, addToHistory) {
   // to the live room.
   const _navLeavingPage = getCurrentActivePage();
 
+  // Leaving ANY page (e.g. AI Help): Codo stops talking — same as the mobile app.
+  try {
+    if (_navLeavingPage !== page && typeof _codoStopAll === 'function') _codoStopAll();
+  } catch (e) {}
+
   // Leaving the lesson video page: stop any Codo voice AND pause the lesson
   // video immediately so neither keeps playing in the background on another
   // screen (dashboard, courses, etc.).

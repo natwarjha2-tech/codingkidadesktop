@@ -213,6 +213,7 @@
       });
       res.innerHTML = html + '</div>';
       if (d.passed) {
+        if (typeof ckCelebrate === 'function') ckCelebrate('big');
         if (typeof ckLoadDashboardCards === 'function') ckLoadDashboardCards(true);
         api('/api/weekly-coding').then(function (i) { _info = i; window.ckLoadWeeklyTile(); loadBoard(); }).catch(function () {});
       }

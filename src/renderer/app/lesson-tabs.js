@@ -195,6 +195,8 @@ function renderQuizTab(quizData) {
  */
 function selectQuizOption(optEl, qIndex) {
   const card = optEl.closest('.quiz-question-card');
+  // Picking an answer = the quiz has started: pause the lesson video.
+  if (typeof _vpPauseForPractice === 'function') _vpPauseForPractice();
   card.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
   optEl.classList.add('selected');
 }
@@ -279,6 +281,7 @@ async function submitQuiz(qIndex) {
       body: JSON.stringify({ quizId, selected: selectedIndex, courseId, lessonId, timeTaken }),
     }).then(r => r.json()).then(data => {
       if (data.coinsAwarded && data.coinsAwarded > 0) {
+        _quizCoinsEarned += data.coinsAwarded; // shown on the "Quiz complete!" card
         _showCoinRewardToast(data.coinsAwarded, data.badge, data.rank);
       }
       loadUserCoins(); // Refresh coins widget
@@ -332,6 +335,8 @@ async function submitQuiz(qIndex) {
 
 // Pending "show the score" after a correct last answer (cancelled if the student taps the button).
 var _quizScoreTimer = null;
+// Coins earned in this lesson's quiz (for the "Quiz complete!" card). Reset when a lesson opens.
+var _quizCoinsEarned = 0;
 
 /** Quiz finished: score summary + Codo's thank-you (and close full screen). */
 function _showQuizCompletion(correctCount, totalQuestions) {
@@ -345,6 +350,24 @@ function _showQuizCompletion(correctCount, totalQuestions) {
       if (tabCard) tabCard.appendChild(completionEl);
     }
     completionEl.innerHTML = '<div style="font-size:1rem;font-weight:800;color:#22c55e;margin-bottom:4px;">🎉 You completed this quiz with ' + correctCount + '/' + totalQuestions + ' Correct</div>';
+    // Opening the score: Codo's help voice stops so it never talks over what comes next.
+    try { if (typeof _codoStopAll === 'function') _codoStopAll(); } catch (e) {}
+    // Quiz completed: the lesson video carries on if answering had paused it.
+    if (typeof _vpResumeAfterPractice === 'function') _vpResumeAfterPractice();
+
+    // First time (same as the mobile app): a "Quiz complete!" card with confetti
+    // for a moment, THEN the full-screen quiz closes and Codo says thank you —
+    // never both at once.
+    if (!_codoThanksShown && typeof ckQuizDonePopup === 'function') {
+      ckQuizDonePopup(correctCount, totalQuestions, _quizCoinsEarned);
+      setTimeout(function () {
+        var m = document.getElementById('quiz-fullscreen-modal');
+        if (m && m.style.display === 'flex' && typeof closeQuizFullscreen === 'function') closeQuizFullscreen();
+        if (typeof _codoShowQuizThanks === 'function') _codoShowQuizThanks();
+      }, 2500);
+      return;
+    }
+
     // Codo pops up with a thank-you now that the quiz is fully completed.
     if (typeof _codoShowQuizThanks === 'function') _codoShowQuizThanks();
 
@@ -442,6 +465,7 @@ async function submitExerciseAnswer(exIndex) {
   const codeInput = document.getElementById('exercise-code-input-' + idx);
   const result = document.getElementById('exercise-submit-result-' + idx);
   if (!codeInput || !result) return;
+  if (typeof _vpPauseForPractice === 'function') _vpPauseForPractice();
 
   const code = codeInput.value.trim();
   if (!code) {
@@ -478,6 +502,8 @@ async function submitExerciseAnswer(exIndex) {
           result.style.color = '#22c55e';
           result.innerHTML = '<i class="fas fa-check-circle"></i> Correct! Well done! 🎉';
           codeInput.style.borderColor = 'rgba(34,197,94,0.4)';
+          if (typeof ckCelebrate === 'function') ckCelebrate('small');
+          if (typeof _vpResumeAfterPractice === 'function') _vpResumeAfterPractice();
         } else {
           result.style.color = '#f59e0b';
           result.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + (data.message || 'Not quite right. Keep trying!');
@@ -921,7 +947,7 @@ async function requestLessonHelp(btn) {
     if (_mem && _mem.help) {
       const seeded = _codoTtsCache[_plainForSpeech(_mem.help)] || null;
       await _streamLessonHelp(null, {
-        btn, panel, stage, sayEl, origSay, origHtml,
+        btn, panel, stage, sayEl, origSay, origHtml, reportCtx: kind + ':' + (_memItemId || ''),
         cached: { help: _mem.help, source: _mem.source, sources: _mem.sources, audio: seeded },
       });
       return;
@@ -939,7 +965,7 @@ async function requestLessonHelp(btn) {
     // If the server streamed (text/event-stream), render progressively.
     const ctype = (res.headers.get('content-type') || '').toLowerCase();
     if (res.ok && res.body && ctype.indexOf('text/event-stream') !== -1) {
-      await _streamLessonHelp(res, { btn, panel, stage, sayEl, origSay, origHtml });
+      await _streamLessonHelp(res, { btn, panel, stage, sayEl, origSay, origHtml, reportCtx: kind + ':' + (_memItemId || '') });
       return;
     }
 
@@ -1004,6 +1030,8 @@ async function requestLessonHelp(btn) {
         }
       }
 
+      // "⚑ Report answer" under Codo's answer (same as the mobile app).
+      if (typeof ckCodoReportHtml === 'function') inner += ckCodoReportHtml(data.help, kind + ':' + (_memItemId || ''));
       block.innerHTML = inner;
       panel.appendChild(block);
 
@@ -1140,6 +1168,8 @@ async function _streamLessonHelp(res, ctx) {
   if (meta) {
     _renderHelpSources(sourcesEl, meta.source, Array.isArray(meta.sources) ? meta.sources : []);
   }
+  // "⚑ Report answer" under Codo's answer (same as the mobile app).
+  if (sourcesEl && typeof ckCodoReportHtml === 'function') sourcesEl.insertAdjacentHTML('afterend', ckCodoReportHtml(full, ctx.reportCtx));
 
   // Enable the Listen button, then speak the full text (same as on screen).
   const spokenText = _plainForSpeech(full);
@@ -1432,6 +1462,7 @@ function _codoResetLessonState(newLessonId) {
   _codoPromptShown = false;
   _codoThanksShown = false;
   _codoPendingNav = null;
+  _quizCoinsEarned = 0;
   // Pre-check ONLY the per-lesson localStorage flag for THIS new lesson. Do not
   // use the global _vpQuizAttempted — it still holds the previous lesson's value
   // until the new lesson's quiz loads. _lazyLoadQuiz will set _codoQuizDone

@@ -243,6 +243,11 @@ async function sendAI(q) {
         bubbleInner += '</div>';
       }
 
+      // "⚑ Report answer" under Codo's answer (same as the mobile app; not for guests).
+      if (!result.sparksExhausted && !(result.sparks && result.sparks.guest) && typeof ckCodoReportHtml === 'function') {
+        bubbleInner += ckCodoReportHtml(result.answer, 'mentor');
+      }
+
       if (result.sparksExhausted) {
         const guest = result.sparks && result.sparks.guest;
         bubbleInner += '<button onclick="' + (guest ? "navigate('login')" : "navigate('sparks')") + '" style="margin-top:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#fbbf24,#f97316);color:#431407;font-weight:800;font-size:0.78rem;padding:8px 16px;cursor:pointer;">⚡ ' + (guest ? 'Sign up free' : 'Get more Codo Sparks') + '</button>';

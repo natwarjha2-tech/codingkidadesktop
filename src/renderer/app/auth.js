@@ -245,6 +245,7 @@ async function loadStudentData() {
             const text = document.getElementById('profile-avatar-text');
             if (img) { img.src = avatarData.avatarUrl; img.style.display = 'block'; }
             if (text) text.style.display = 'none';
+            if (typeof _setProfilePhotoRemoveVisible === 'function') _setProfilePhotoRemoveVisible(true);
             const sidebarImg = document.getElementById('sidebar-avatar-img');
             const sidebarText = document.getElementById('sidebar-avatar-text');
             if (sidebarImg) { sidebarImg.src = avatarData.avatarUrl; sidebarImg.style.display = 'block'; }

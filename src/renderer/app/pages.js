@@ -2672,7 +2672,81 @@ function _renderStudentProgress(data) {
     coursesHtml = '<div style="text-align:center;padding:40px;"><i class="fas fa-book-open" style="font-size:2rem;color:var(--muted);margin-bottom:12px;display:block;"></i><p style="color:var(--muted);">No enrolled courses yet. Start learning to see your progress!</p></div>';
   }
 
-  content.innerHTML = overallHtml + '<div style="font-size:18px;line-height:28px;font-weight:800;color:#fff;margin-bottom:16px;">Course-wise Progress</div>' + coursesHtml;
+  // ── 🎯 Improve + 🏅 Mastery (same rules as the website and the mobile app) ──
+  var LV = {
+    mastered: { label: 'Mastered', color: '#22c55e' },
+    proficient: { label: 'Proficient', color: '#8b5cf6' },
+    familiar: { label: 'Familiar', color: '#f59e0b' },
+    none: { label: 'Not started', color: '#94a3b8' },
+  };
+  function lvOf(l) {
+    var q = l.quiz || { total: 0, attempted: 0 }, x = l.exercise || { total: 0, attempted: 0, passed: 0 };
+    var quizOk = q.total === 0 || (q.attempted > 0 && (q.accuracy || 0) >= 80);
+    var exOk = x.total === 0 || x.passed >= x.total;
+    if (l.completed && quizOk && exOk) return 'mastered';
+    if (l.completed && ((q.total === 0 || (q.accuracy || 0) >= 60) || x.passed > 0)) return 'proficient';
+    if (l.completed || q.attempted > 0 || x.attempted > 0) return 'familiar';
+    return 'none';
+  }
+  var totals = { mastered: 0, proficient: 0, familiar: 0, none: 0 }, steps = [];
+  (data.courses || []).forEach(function (c) {
+    var cid = c.courseId || c.id, next = null;
+    (c.modules || []).forEach(function (m) {
+      (m.lessons || []).forEach(function (l) {
+        totals[lvOf(l)]++;
+        var q = l.quiz || { total: 0, attempted: 0 }, x = l.exercise || { total: 0, attempted: 0, passed: 0 };
+        var go = 'openVideoFromBackend(' + JSON.stringify(cid) + ",''," + JSON.stringify(l.id) + ')';
+        if (l.completed && q.total > 0 && q.attempted === 0) steps.push({ e: '📝', c: '#8b5cf6', t: 'Take the quiz: ' + l.title, s: c.title + ' · ' + m.title, go: go, p: 2 });
+        else if (q.attempted > 0 && (q.accuracy || 0) < 60) steps.push({ e: '📝', c: '#8b5cf6', t: 'Retry the quiz: ' + l.title, s: 'Scored ' + (q.accuracy || 0) + '% — aim for 80%', go: go, p: 1 });
+        if (x.attempted > 0 && x.passed < x.total) steps.push({ e: '💻', c: '#06b6d4', t: 'Finish the exercise: ' + l.title, s: x.passed + '/' + x.total + ' passed', go: go, p: 1 });
+        if (!next && !l.completed) next = { l: l, m: m.title, go: go };
+      });
+    });
+    if (next && c.progressPercent > 0 && c.progressPercent < 100) steps.push({ e: '▶️', c: '#22c55e', t: 'Continue: ' + next.l.title, s: c.title + ' · ' + next.m, go: next.go, p: 0 });
+  });
+  steps.sort(function (a, b) { return a.p - b.p; });
+  steps = steps.slice(0, 5);
+
+  var cardCss = 'border-radius:18px;padding:20px 22px;margin-bottom:16px;background:var(--card-bg);border:1px solid var(--border);';
+  var improveHtml = '<div style="' + cardCss + '">' +
+    '<div style="font-size:1.05rem;font-weight:800;color:var(--text);">🎯 What to do next</div>' +
+    '<div style="font-size:0.78rem;color:var(--muted);margin:2px 0 14px;">Small steps that raise your score the fastest</div>' +
+    (steps.length === 0
+      ? '<div style="border-radius:12px;padding:16px;text-align:center;font-size:0.85rem;background:rgba(34,197,94,0.10);color:#16a34a;font-weight:700;">🎉 Nothing pending — you\u2019re all caught up! Explore a new course next.</div>'
+      : steps.map(function (st) {
+          return '<div onclick="' + sanitize(st.go).replace(/"/g, '&quot;') + '" style="display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;border-radius:14px;border:1px solid var(--border);cursor:pointer;transition:transform .15s;" onmouseover="this.style.transform=\'translateY(-1px)\'" onmouseout="this.style.transform=\'none\'">' +
+            '<span style="width:40px;height:40px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:' + st.c + '22;">' + st.e + '</span>' +
+            '<span style="flex:1;min-width:0;"><span style="display:block;font-size:0.88rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sanitize(st.t) + '</span>' +
+            '<span style="display:block;font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sanitize(st.s) + '</span></span>' +
+            '<i class="fas fa-arrow-right" style="color:var(--muted);font-size:0.8rem;"></i></div>';
+        }).join('')) +
+    '</div>';
+
+  var allL = totals.mastered + totals.proficient + totals.familiar + totals.none;
+  var bar = ['mastered', 'proficient', 'familiar', 'none'].map(function (k) {
+    return totals[k] ? '<span title="' + LV[k].label + '" style="height:100%;width:' + (totals[k] / allL * 100) + '%;background:' + LV[k].color + ';"></span>' : '';
+  }).join('');
+  var masteryHtml = '<div style="' + cardCss + '">' +
+    '<div style="font-size:1.05rem;font-weight:800;color:var(--text);">🏅 Mastery overview</div>' +
+    '<div style="font-size:0.78rem;color:var(--muted);margin:2px 0 14px;">Across all ' + allL + ' lessons in your courses</div>' +
+    '<div style="display:flex;height:16px;border-radius:10px;overflow:hidden;background:rgba(127,127,127,0.15);">' + bar + '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;">' +
+    ['mastered', 'proficient', 'familiar', 'none'].map(function (k) {
+      return '<div style="border-radius:12px;padding:12px;border:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:var(--muted);"><span style="width:10px;height:10px;border-radius:50%;background:' + LV[k].color + ';"></span>' + LV[k].label + '</div><div style="font-size:1.5rem;font-weight:800;color:var(--text);margin-top:4px;">' + totals[k] + '</div></div>';
+    }).join('') + '</div>' +
+    '<div style="font-size:0.75rem;color:var(--muted);margin-top:10px;">Mastered = video watched, quiz 80%+ and exercises passed.</div></div>';
+
+  // Same 3 tabs as the mobile app: 📊 Overview · 🎯 Improve · 🔍 Course Detail (keeps the chosen tab on repaint).
+  var tab = window._spTab || 'overview';
+  var tabBtn = function (k, label) {
+    return '<button type="button" class="ck-pill-tab' + (tab === k ? ' active' : '') + '" role="tab" data-tab="' + k + '" onclick="window._spTab=\'' + k + '\';ckPillTab(\'progress\',\'' + k + '\')">' + label + '</button>';
+  };
+  var panel = function (k, html) { return '<div data-tabpanel="progress" data-tab="' + k + '"' + (tab === k ? '' : ' style="display:none;"') + '>' + html + '</div>'; };
+  content.innerHTML =
+    '<div class="ck-pill-tabs" role="tablist" data-tabgroup="progress">' + tabBtn('overview', '📊 Overview') + tabBtn('improve', '🎯 Improve') + tabBtn('detail', '🔍 Course Detail') + '</div>' +
+    panel('overview', overallHtml) +
+    panel('improve', improveHtml) +
+    panel('detail', masteryHtml + '<div style="font-size:18px;line-height:28px;font-weight:800;color:var(--text);margin-bottom:16px;">Course-wise Progress</div>' + coursesHtml);
 }
 
 // ─── Lesson Rating Tab ────────────────────────────────────────────────────────

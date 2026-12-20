@@ -337,6 +337,7 @@
 
   function renderResult(r, auto) {
     var w = overlay();
+    if (r && r.passed && typeof ckCelebrate === 'function') ckCelebrate('big');
     var rev = reviewHtml(r.review);
     var action = r.passed
       ? (r.certificate ? '<button class="ft-btn" id="ft-view" data-code="' + esc(r.certificate.code) + '">📜 View Certificate</button>'

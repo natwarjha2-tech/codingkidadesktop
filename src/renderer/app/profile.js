@@ -175,6 +175,44 @@ function handleProfilePhoto(input) {
       body: formData,
     }).catch(() => {});
   }
+  _setProfilePhotoRemoveVisible(true);
+}
+
+// "Remove photo" button on the profile avatar — shown only while a photo is set.
+function _setProfilePhotoRemoveVisible(on) {
+  const btn = document.getElementById('profile-photo-remove');
+  if (btn) btn.style.display = on ? 'flex' : 'none';
+}
+
+async function removeProfilePhoto() {
+  if (!confirm('Remove your profile photo?')) return;
+  const token = localStorage.getItem('ck_token') || sessionStorage.getItem('ck_token') || '';
+  try {
+    const res = await fetch(BASE_URL + '/api/student/avatar', {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || 'failed');
+  } catch {
+    alert('Could not remove photo. Please try again.');
+    return;
+  }
+  // Back to the name initial everywhere the photo was shown.
+  [
+    ['profile-avatar-img', 'profile-avatar-text'],
+    ['sidebar-avatar-img', 'sidebar-avatar-text'],
+    ['topbar-avatar-img', 'topbar-avatar-text'],
+    ['topbar-profile-avatar-img', 'topbar-profile-initial'],
+  ].forEach(function (pair) {
+    const img = document.getElementById(pair[0]);
+    const text = document.getElementById(pair[1]);
+    if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+    if (text) text.style.display = '';
+  });
+  const input = document.getElementById('profile-photo-input');
+  if (input) input.value = ''; // so the same file can be chosen again later
+  _setProfilePhotoRemoveVisible(false);
 }
 
 function openEditProfile() {
@@ -204,6 +242,11 @@ function openDeleteAccount() {
     '<li>Payment records are kept only where the law requires, without your name or email.</li>' +
     '</ul>' +
     '<div id="ck-del-step1">' +
+    // Copy of everything we hold about the account (DPDP right to access) — same as the website and mobile app.
+    '<div style="margin-bottom:14px;padding:12px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(255,255,255,0.05);">' +
+    '<div style="color:#cbd5e1;">Want a copy of your data first?</div>' +
+    '<button id="ck-del-export" class="btn" style="width:100%;margin-top:8px;border-radius:8px;background:#334155;color:#fff;font-weight:700;"><i class="fas fa-download"></i> Download my data</button>' +
+    '</div>' +
     '<label style="display:block;margin-top:8px;color:#94a3b8;">Why are you leaving? (optional)</label>' +
     '<textarea id="ck-del-reason" maxlength="500" rows="3" style="width:100%;margin-top:4px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;padding:8px;"></textarea>' +
     '<label style="display:block;margin-top:8px;color:#94a3b8;">Type <b>DELETE</b> to continue</label>' +
@@ -257,6 +300,36 @@ function openDeleteAccount() {
   };
   sendBtn.onclick = sendCode;
   document.getElementById('ck-del-resend').onclick = sendCode;
+
+  // "Download my data": the same JSON file the website gives (server limits how often).
+  var exportBtn = document.getElementById('ck-del-export');
+  exportBtn.onclick = function () {
+    msg.textContent = '';
+    exportBtn.disabled = true;
+    var label = exportBtn.innerHTML;
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing your data…';
+    fetch(BASE_URL + '/api/account/export', { headers: { Authorization: 'Bearer ' + token } })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            throw new Error(d.message || 'Could not download your data.');
+          });
+        }
+        return r.blob();
+      })
+      .then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'codingkida-my-data.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      })
+      .catch(function (e) { msg.textContent = (e && e.message) || 'Could not download your data.'; })
+      .finally(function () { exportBtn.disabled = false; exportBtn.innerHTML = label; });
+  };
 
   goBtn.onclick = function () {
     if (!window.confirm('Delete your CodingKida account? You will be signed out of all devices. It is deleted permanently after 30 days unless you sign in again.')) return;

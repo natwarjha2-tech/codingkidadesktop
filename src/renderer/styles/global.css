@@ -3641,3 +3641,73 @@ body {
 .ckm-notice-title { font-weight: 700; color: #bae6fd; margin-bottom: 4px; }
 .ckm-notice ul { margin: 0; padding-left: 16px; }
 .ckm-notice-btn { margin-top: 8px; background: rgba(56,189,248,0.25); border: none; border-radius: 8px; color: #e0f2fe; font-weight: 700; font-size: 0.74rem; padding: 5px 12px; cursor: pointer; }
+
+/* ── Fun extras (same as the mobile app): quiz-complete card + Codo report link ── */
+.ck-quiz-done { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(20,16,48,0.6); cursor: pointer; }
+.ck-quiz-done-card { width: 100%; max-width: 360px; text-align: center; padding: 30px 24px; border-radius: 28px; background: #1b1733; border: 3px solid rgba(110,231,183,0.6); box-shadow: 0 10px 40px rgba(22,163,74,0.35); animation: ck-pop .45s cubic-bezier(.34,1.56,.64,1); }
+.ck-quiz-done-emoji { display: inline-block; font-size: 64px; animation: ck-wiggle .6s .25s linear; }
+.ck-quiz-done-title { margin-top: 8px; font-size: 1.6rem; font-weight: 800; color: #6ee7b7; }
+.ck-quiz-done-score { margin-top: 4px; font-weight: 700; color: rgba(255,255,255,0.85); }
+.ck-quiz-done-coins { display: inline-block; margin-top: 14px; padding: 6px 16px; border-radius: 999px; background: rgba(251,191,36,0.15); color: #fcd34d; font-weight: 800; font-size: 1.1rem; }
+@keyframes ck-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes ck-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .ck-quiz-done-card, .ck-quiz-done-emoji { animation: none; } }
+.ck-codo-report { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; white-space: normal; }
+.ck-codo-report-btn { background: none; border: none; padding: 0 4px 0 0; color: rgba(255,255,255,0.45); font-size: 11px; font-weight: 600; cursor: pointer; }
+.ck-codo-report-btn:hover { color: rgba(255,255,255,0.8); }
+.ck-codo-report-q { color: rgba(255,255,255,0.6); font-weight: 600; }
+.ck-codo-report-chip { background: none; border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 2px 10px; color: rgba(255,255,255,0.8); font-size: 11px; font-weight: 700; cursor: pointer; }
+.ck-codo-report-chip:hover { background: rgba(255,255,255,0.08); }
+.ck-codo-report-chip.ck-bad { border-color: rgba(248,113,113,0.3); color: #fca5a5; }
+/* ── Profile → Theme (Light / Dark), see app/theme.js ── */
+/* Pill tabs like the mobile app (app/fun.js → ckPillTab): equal pills, active one purple + white */
+.ck-pill-tabs { display:flex; gap:8px; padding:6px; margin-bottom:18px; border-radius:16px; }
+.ck-pill-tab { flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid transparent; background:transparent; font-family:inherit; font-size:0.9rem; font-weight:800; cursor:pointer; transition:background .2s, color .2s, transform .2s; }
+.ck-pill-tab:hover { transform:translateY(-1px); }
+.ck-pill-tab.active { background:#7C3AED !important; border-color:#7C3AED !important; color:#fff !important; box-shadow:0 4px 14px rgba(124,58,237,0.35); }
+html.ck-light .ck-pill-tabs { background:#FFFFFF; border:2px solid #EDE9FE; box-shadow:0 4px 14px rgba(76,29,149,0.05); }
+html.ck-light .ck-pill-tab { color:#5C6680; }
+html.ck-light .ck-pill-tab:hover { background:#F5F3FF; color:#1E2233; }
+html.ck-dark .ck-pill-tabs { background:#221D3D; border:1px solid #352E5C; }
+html.ck-dark .ck-pill-tab { color:#B7B0D4; }
+html.ck-dark .ck-pill-tab:hover { background:rgba(255,255,255,0.05); color:#F1EEFB; }
+/* Top-bar Light/Dark round button (app/theme.js → ckToggleTheme) */
+.ck-theme-toggle { display:flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border-radius:50%; cursor:pointer; font-size:0.85rem; transition:background .2s, border-color .2s, transform .2s; }
+.ck-theme-toggle:hover { transform:translateY(-1px); }
+html.ck-light .ck-theme-toggle { background:#FFFFFF; border:2px solid #DDD6FE; color:#6D28D9; }
+html.ck-light .ck-theme-toggle:hover { background:#EDE9FE; }
+html.ck-dark .ck-theme-toggle { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.10); color:#FCD34D; }
+html.ck-dark .ck-theme-toggle:hover { background:rgba(139,92,246,0.18); border-color:rgba(167,139,250,0.4); }
+@keyframes ck-flip { from { transform:rotateY(90deg) rotate(-60deg); opacity:0; } to { transform:none; opacity:1; } }
+.ck-flip { display:inline-block; animation:ck-flip .45s cubic-bezier(.34,1.56,.64,1); }
+@media (prefers-reduced-motion: reduce) { .ck-flip { animation:none; } }
+.ck-theme-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; padding:18px 24px; border-radius:20px; }
+html.ck-light .ck-theme-row { background:#FFFFFF; border:2px solid #EDE9FE; box-shadow:0 4px 14px rgba(76,29,149,0.06); }
+html.ck-dark .ck-theme-row { background:#221D3D; border:1px solid #352E5C; }
+.ck-theme-row-text { display:flex; flex-direction:column; gap:2px; }
+.ck-theme-row-title { font-size:1.05rem; font-weight:800; }
+.ck-theme-row-sub { font-size:0.8rem; }
+html.ck-light .ck-theme-row-title { color:#1E2233; }
+html.ck-light .ck-theme-row-sub { color:#5C6680; }
+html.ck-dark .ck-theme-row-title { color:#F1EEFB; }
+html.ck-dark .ck-theme-row-sub { color:#B7B0D4; }
+.ck-theme-pills { display:flex; gap:8px; }
+.ck-theme-pill { font:inherit; font-size:0.88rem; font-weight:800; padding:9px 18px; border-radius:999px; cursor:pointer; transition:transform .12s, background .15s; }
+.ck-theme-pill:active { transform:scale(0.96); }
+html.ck-light .ck-theme-pill { background:#F5F3FF; color:#4C1D95; border:2px solid #DDD6FE; }
+html.ck-dark .ck-theme-pill { background:#2B2550; color:#F1EEFB; border:2px solid #3A3266; }
+html.ck-light .ck-theme-pill.active, html.ck-dark .ck-theme-pill.active { background:#7C3AED; color:#FFFFFF; border-color:#7C3AED; box-shadow:0 4px 0 rgba(91,33,182,0.45); }
+
+/* Quiz-done popup + Codo report link in Light mode (same as the mobile app's light cards) */
+html.ck-light .ck-quiz-done { background: rgba(30,34,51,0.45); }
+html.ck-light .ck-quiz-done-card { background: #FFFFFF; border-color: #86EFAC; box-shadow: 0 10px 40px rgba(22,163,74,0.25); }
+html.ck-light .ck-quiz-done-title { color: #15803D; }
+html.ck-light .ck-quiz-done-score { color: #1E2233; }
+html.ck-light .ck-quiz-done-coins { background: #FEF3C7; color: #B45309; }
+html.ck-dark .ck-quiz-done-card { background: #221D3D; }
+html.ck-light .ck-codo-report-btn { color: #8A93AD; }
+html.ck-light .ck-codo-report-q { color: #5C6680; }
+html.ck-light .ck-codo-report-chip { border-color: #DCDFEA; color: #1E2233; }
+html.ck-light .ck-codo-report-btn:hover { color: #1E2233; }
+html.ck-light .ck-codo-report-chip:hover { background: #F1F2F7; }
+html.ck-light .ck-codo-report-chip.ck-bad { border-color: #FECACA; color: #DC2626; }

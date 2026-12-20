@@ -473,6 +473,8 @@ function codingChangeLanguage(exIndex, exerciseId) {
  * Run code — sends to /api/code/run with custom stdin
  */
 function codingRun(exIndex) {
+  // Running code = the exercise has started: pause the lesson video.
+  if (typeof _vpPauseForPractice === 'function') _vpPauseForPractice();
   var outputEl = document.getElementById('coding-output-' + exIndex);
   if (!outputEl) return;
 
@@ -577,6 +579,8 @@ function codingRun(exIndex) {
  * Submit code — sends to /api/code/submit with test case evaluation
  */
 function codingSubmit(exIndex) {
+  // Submitting = the exercise has started: pause the lesson video.
+  if (typeof _vpPauseForPractice === 'function') _vpPauseForPractice();
   var code = codingGetCode(exIndex);
 
   if (!code.trim()) {
@@ -640,6 +644,8 @@ function codingSubmit(exIndex) {
 
       // Overall status banner
       if (data.passed) {
+        if (typeof ckCelebrate === 'function') ckCelebrate('small');
+        if (typeof _vpResumeAfterPractice === 'function') _vpResumeAfterPractice();
         html += '<div class="coding-output-status coding-status-accepted">✅ Accepted — All Test Cases Passed!</div>';
       } else {
         html += '<div class="coding-output-status coding-status-failed">❌ ' + sanitize(data.message || 'Some test cases failed.') + '</div>';

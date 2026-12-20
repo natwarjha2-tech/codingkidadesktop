@@ -70,13 +70,16 @@ function _renderChatMessage(m) {
   var expertBtnHtml = showExpertBtn
     ? '<div style="margin-top:8px;"><button onclick="connectWithExpert(this)" style="background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.30);border-radius:8px;padding:6px 12px;color:#fcd34d;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i class="fas fa-user-graduate"></i> Connect with our Expert</button></div>'
     : '';
+  // "⚑ Report answer" under Codo's answers (same as the mobile app).
+  var reportHtml = (isAi && !m.removed && !isConfirmation && typeof ckCodoReportHtml === 'function')
+    ? ckCodoReportHtml(m.text, 'asknow') : '';
 
   wrap.innerHTML =
     '<div style="width:30px;height:30px;border-radius:50%;background:' + avatarBg + ';display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;">' + avatarInner + '</div>' +
     '<div style="max-width:78%;">' +
       // Mentor's look (11px name line, 14px white text) + the ⋮ menu slot and the "removed" style.
       '<div data-ckm-who style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);margin-bottom:2px;display:flex;align-items:center;gap:6px;' + (mine ? 'justify-content:flex-end;' : '') + '"><span>' + who + '</span></div>' +
-      '<div style="background:' + bubbleBg + ';border:1px solid ' + bubbleBorder + ';border-radius:' + radius + ';padding:10px 16px;font-size:14px;color:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;' + (m.removed ? 'font-style:italic;opacity:0.6;' : '') + '">' + sanitize(m.text) + expertBtnHtml + '</div>' +
+      '<div style="background:' + bubbleBg + ';border:1px solid ' + bubbleBorder + ';border-radius:' + radius + ';padding:10px 16px;font-size:14px;color:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;' + (m.removed ? 'font-style:italic;opacity:0.6;' : '') + '">' + sanitize(m.text) + expertBtnHtml + reportHtml + '</div>' +
     '</div>';
 
   // ⋮ (report / hide) on other people's messages: not your own, not Codo's, not one support removed.

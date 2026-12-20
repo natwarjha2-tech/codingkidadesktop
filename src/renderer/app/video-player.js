@@ -14,7 +14,69 @@ let _currentLessonContext = null;
 let _pendingLessonComplete = null;
 let _lessonMarkedComplete = false;
 
+/** Pause the lesson video. */
+function _vpPauseLesson() {
+  try {
+    var v = document.getElementById('video-player');
+    if (v && !v.paused) v.pause();
+  } catch (e) {}
+}
+
+// The lesson video pauses when the student STARTS the quiz or an exercise (first
+// answer picked, typing, Run / Submit) — opening the tab alone does not pause it —
+// and plays again once the quiz is completed or the exercise is passed, but only
+// if it was this that paused it.
+var _vpPausedByPractice = null; // the video source that was playing when we paused it
+function _vpPauseForPractice() {
+  try {
+    var v = document.getElementById('video-player');
+    if (v && !v.paused) { v.pause(); _vpPausedByPractice = v.currentSrc || v.src || 'video'; }
+  } catch (e) {}
+}
+function _vpResumeAfterPractice() {
+  var was = _vpPausedByPractice;
+  if (!was) return;
+  _vpPausedByPractice = null;
+  try {
+    var v = document.getElementById('video-player');
+    var sameVideo = v && (v.currentSrc || v.src || 'video') === was; // never start another lesson's video
+    var onVideoPage = typeof getCurrentActivePage !== 'function' || getCurrentActivePage() === 'video';
+    if (sameVideo && v.paused && !v.ended && onVideoPage) v.play().catch(function () {});
+  } catch (e) {}
+}
+// Typing in an exercise (plain answer box or the coding editor) counts as starting it.
+document.addEventListener('input', function (e) {
+  try {
+    var t = e.target;
+    if (t && t.closest && t.closest('#vp-exercise') && !t._ckPracticeStarted) {
+      t._ckPracticeStarted = true;
+      _vpPauseForPractice();
+    }
+  } catch (err) {}
+}, true);
+
+// Window minimised: Codo stops talking and the lesson video pauses; the video
+// carries on when the student comes back (same as the mobile app going to background).
+var _vpPausedByHide = false;
+document.addEventListener('visibilitychange', function () {
+  try {
+    var v = document.getElementById('video-player');
+    if (document.hidden) {
+      if (typeof _codoStopAll === 'function') _codoStopAll();
+      if (v && !v.paused) { v.pause(); _vpPausedByHide = true; }
+    } else if (_vpPausedByHide) {
+      _vpPausedByHide = false;
+      var onVideoPage = typeof getCurrentActivePage === 'function' && getCurrentActivePage() === 'video';
+      var quizOpen = (document.getElementById('quiz-fullscreen-modal') || {}).style;
+      if (v && v.paused && onVideoPage && !(quizOpen && quizOpen.display === 'flex')) v.play().catch(function () {});
+    }
+  } catch (e) {}
+});
+
 function switchVpTab(el, panelId) {
+  // Changing tabs stops Codo's voice (it never keeps talking on another tab).
+  // Opening Quiz / Exercise does not pause the video; starting to answer does.
+  try { if (typeof _codoStopAll === 'function') _codoStopAll(); } catch (e) {}
   el.closest('.vp-tabs').querySelectorAll('.vp-tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
   document.querySelectorAll('.vp-tab-panel').forEach(p => p.classList.remove('active'));
@@ -1132,7 +1194,8 @@ async function markLessonComplete(lessonId) {
   // XP: award lesson-complete (+25) once per lesson (frontend-only)
   if (typeof awardXP === 'function') {
     var _cc = (_currentLessonContext && _currentLessonContext.courseId) ? _currentLessonContext.courseId : 'x';
-    awardXP('lesson-complete:' + _cc + ':' + lessonId, XP_REWARDS.lessonComplete);
+    // Confetti only the first time a lesson is finished (same as the mobile app).
+    if (awardXP('lesson-complete:' + _cc + ':' + lessonId, XP_REWARDS.lessonComplete) && typeof ckCelebrate === 'function') ckCelebrate('small');
   }
   apiRequest('/api/lessons/' + lessonId + '/progress', {
     method: 'POST',

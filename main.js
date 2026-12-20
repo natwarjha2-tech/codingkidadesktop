@@ -511,7 +511,15 @@ app.on('open-url', (event, url) => {
 
 // Open external URL in system browser
 ipcMain.handle('open-external', (event, url) => {
-  shell.openExternal(url);
+  // Only open web links and mailto: (Help → Email Support). Anything else
+  // (file:, javascript:, custom protocols) could launch local programs, so it is ignored.
+  try {
+    const parsed = new URL(String(url));
+    if (!['https:', 'http:', 'mailto:'].includes(parsed.protocol)) return;
+  } catch (_) {
+    return;
+  }
+  shell.openExternal(String(url));
 });
 
 // ── In-app payment window ────────────────────────────────────────────────────

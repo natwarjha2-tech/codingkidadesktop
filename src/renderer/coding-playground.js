@@ -31,13 +31,20 @@ var _pgLastHiddenPanel = null; // Tracks last hidden panel ('left' | 'desc') for
  * Applies the saved theme (default: dark) to the coding container.
  */
 function codingPgInitTheme() {
-  var saved = localStorage.getItem('ck_ce_theme') || 'dark';
+  // Same as the app's Light / Dark by default; the editor's own toggle can switch just the editor.
+  var saved = localStorage.getItem('ck_ce_theme') || (window.ckGetTheme ? window.ckGetTheme() : 'dark');
   if (saved === 'light') {
     document.documentElement.setAttribute('data-ce-theme', 'light');
   } else {
     document.documentElement.removeAttribute('data-ce-theme');
   }
 }
+
+// Switching the app theme (top-bar button) makes the editor match it again.
+window.addEventListener('ck-theme', function (e) {
+  localStorage.removeItem('ck_ce_theme');
+  _codingPgApplyTheme(e && e.detail === 'light' ? 'light' : 'dark');
+});
 
 /**
  * Toggle between dark and light mode for the code editor section.
@@ -46,14 +53,17 @@ function codingPgInitTheme() {
 function codingPgToggleTheme() {
   var isLight = document.documentElement.getAttribute('data-ce-theme') === 'light';
   var newTheme = isLight ? 'dark' : 'light';
+  _codingPgApplyTheme(newTheme);
+  localStorage.setItem('ck_ce_theme', newTheme);
+}
 
+/** Apply an editor theme: the coding area colours, every Monaco editor and the toggle button. */
+function _codingPgApplyTheme(newTheme) {
   if (newTheme === 'light') {
     document.documentElement.setAttribute('data-ce-theme', 'light');
   } else {
     document.documentElement.removeAttribute('data-ce-theme');
   }
-
-  localStorage.setItem('ck_ce_theme', newTheme);
 
   // Update Monaco editor theme
   if (_pgEditorInstance && window.monaco) {
@@ -881,6 +891,7 @@ function codingPgSubmit() {
       if (completed === testCases.length) {
         // All done — render results
         var allPassed = results.every(function(r) { return r.passed; });
+        if (allPassed && typeof ckCelebrate === 'function') ckCelebrate('small');
         var passedCount = results.filter(function(r) { return r.passed; }).length;
         var h = '';
         if (allPassed) { h += '<div class="coding-output-status coding-status-accepted">✅ Accepted — All ' + testCases.length + ' Test Cases Passed!</div>'; }
@@ -1547,6 +1558,7 @@ function _codingPgPractise(s) {
 function _codingPgPaintScore(score) {
   var listEl = document.getElementById('coding-pg-list');
   if (!listEl) return;
+  _pgLastScore = score;
 
   var totalCoins = score.codingCoins || 0;
   var solved = score.solved || [];
@@ -1565,6 +1577,46 @@ function _codingPgPaintScore(score) {
   html += '    <div style="font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.88);">' + (totalCoins > 0 ? 'Great coding! Solve more to earn more 🚀' : 'Solve your first problem to earn coins 🚀') + '</div>';
   html += '  </div>';
   html += '</div>';
+
+  // Sub-tabs, same as the mobile app: Solved · Via Coding · My Submissions
+  var submissions = score.submissions || [];
+  html += '<div role="tablist" style="display:flex;gap:4px;margin:0 4px 10px;padding:4px;border-radius:12px;border:1px solid var(--ce-card-border);background:var(--ce-card-bg);">';
+  [['solved', '🏆 Solved'], ['coins', '🪙 Via Coding'], ['submissions', '📝 My Submissions (' + submissions.length + ')']].forEach(function (t) {
+    var on = _pgScoreSub === t[0];
+    html += '<button role="tab" aria-selected="' + on + '" onclick="codingPgScoreSub(\'' + t[0] + '\')" style="flex:1;min-width:0;white-space:normal;line-height:1.25;border:none;border-radius:8px;padding:6px 4px;font-size:0.75rem;font-weight:700;cursor:pointer;'
+      + (on ? 'background:#6C47FF;color:#fff;' : 'background:transparent;color:var(--ce-text-muted);') + '">' + t[1] + '</button>';
+  });
+  html += '</div>';
+
+  if (_pgScoreSub === 'coins') {
+    if (history.length === 0) {
+      html += '<div style="text-align:center;font-size:0.8rem;color:var(--ce-text-muted);padding:24px 8px;">No coding coins yet. Solve an exercise or this week\'s challenge!</div>';
+    } else {
+      html += '<div style="padding:0 4px;">' + history.map(function (h) {
+        var card = h.card || { kind: h.source || 'reward', icon: '💻', title: h.text || '', tag: '', path: [], details: [], coins: h.coins || 0 };
+        return ckActivityCardHtml(card, { when: ckActivityWhen(h.at) });
+      }).join('') + '</div>';
+    }
+    listEl.innerHTML = html + '<div style="height:16px;"></div>';
+    return;
+  }
+  if (_pgScoreSub === 'submissions') {
+    if (submissions.length === 0) {
+      html += '<div style="text-align:center;font-size:0.8rem;color:var(--ce-text-muted);padding:24px 8px;">No submissions yet.</div>';
+    } else {
+      html += '<div style="padding:0 4px;">' + submissions.map(function (x) {
+        var meta = [String(x.language || '').toUpperCase(), String(x.difficulty || '').toUpperCase(),
+          new Date(x.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })].filter(Boolean).join(' · ');
+        return '<div style="margin-bottom:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--ce-card-border);background:var(--ce-card-bg);">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">'
+          + '<div style="font-size:0.82rem;font-weight:700;color:var(--ce-text);">' + (x.passed ? '✅ ' : '❌ ') + sanitize(x.title || '') + '</div>'
+          + '<span style="flex-shrink:0;font-size:0.72rem;font-weight:800;color:' + (x.passed ? '#16A34A' : '#DC2626') + ';">' + (x.passed ? 'PASSED' : 'NOT PASSED') + '</span></div>'
+          + '<div style="margin-top:4px;font-size:0.72rem;color:var(--ce-text-muted);">' + sanitize(meta) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    listEl.innerHTML = html + '<div style="height:16px;"></div>';
+    return;
+  }
 
   // Solved Problems List: click to practise again, plus a Leaderboard button
   if (solved.length === 0) {
@@ -1585,18 +1637,15 @@ function _codingPgPaintScore(score) {
     html += '</div>';
   }
 
-  // Coins from coding — every source, from the server (same as mobile and web)
-  html += '<div style="font-size:0.75rem;font-weight:700;color:var(--ce-text-muted);padding:14px 8px 0;">🪙 Coins earned from coding (' + history.length + ')</div>';
-  if (history.length === 0) {
-    html += '<div style="font-size:0.75rem;color:var(--ce-text-muted);padding:4px 8px;">No coding coins yet. Solve an exercise or this week\'s challenge!</div>';
-  } else {
-    html += '<div style="padding:0 4px;">' + history.map(function (h) {
-      var card = h.card || { kind: h.source || 'reward', icon: '💻', title: h.text || '', tag: '', path: [], details: [], coins: h.coins || 0 };
-      return ckActivityCardHtml(card, { when: ckActivityWhen(h.at) });
-    }).join('') + '</div>';
-  }
-
   listEl.innerHTML = html + '<div style="height:16px;"></div>';
+}
+
+// Coding Score sub-tab (Solved · Via Coding · My Submissions); repaints from the last loaded score.
+var _pgScoreSub = 'solved';
+var _pgLastScore = null;
+function codingPgScoreSub(k) {
+  _pgScoreSub = k;
+  if (_pgLastScore) _codingPgPaintScore(_pgLastScore);
 }
 
 // ═══════════════════════════════════════════════════════
